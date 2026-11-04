@@ -9,7 +9,7 @@
   "theaterMode": { "message": "劇院模式" },
   "theaterModeDesc": { "message": "預設使用寬螢幕播放器版面" },
   "bufferHud": { "message": "緩衝 + 速度 HUD" },
-  "bufferHudDesc": { "message": "在控制列顯示緩衝健康度與下載速度" },
+  "bufferHudDesc": { "message": "顯示緩衝健康度、下載速度與估算的直播延遲" },
   "autoplay": { "message": "自動播放" },
   "autoplayDesc": { "message": "同步 YouTube 的「自動播放下一部」開關" },
   "hideContinueWatching": { "message": "隱藏繼續觀看提示" },
@@ -27,5 +27,7 @@
   "hudHealthy": { "message": "緩衝健康" },
   "hudOk": { "message": "緩衝一般" },
   "hudLow": { "message": "緩衝偏低" },
-  "hudDanger": { "message": "緩衝危險" }
+  "hudDanger": { "message": "緩衝危險" },
+  "hudLiveDelay": { "message": "直播延遲" },
+  "hudLiveDelayHint": { "message": "相對目前可播放直播邊緣的估算時間差，不包含推流鏈路延遲。" }
 }

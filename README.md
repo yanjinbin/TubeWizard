@@ -46,7 +46,13 @@ Chrome's interface language (with English as the extension fallback).
 - **Hide Continue Watching** — Remove the continue-watching mini-player popup
   that appears in the bottom-right corner when navigating away from a video.
 - **Buffer + Speed HUD** — Optional live buffer health and download speed in the
-  player control bar, with zero extra network usage.
+  player control bar, with zero extra network usage. Live streams also show the
+  estimated time behind the available live edge (`seekable.end - currentTime`),
+  excluding broadcast delay. Missing timing data is shown as `--`.
+- **Stall recovery** — Preserve the playback position while retrying a stalled
+  stream. Recovery checks for delayed media resets for up to 10 seconds and
+  stops on navigation, pause, or user input. Live seeks stay within the current
+  seekable window; content that has expired from that window cannot be restored.
 
 ## Install
 
@@ -75,6 +81,17 @@ src/popup/                 Settings popup
 icons/                     Extension icons
 docs/privacy.html          Privacy policy (GitHub Pages)
 ```
+
+## Tests
+
+Run the playback regression tests with Node.js:
+
+```sh
+node --test tests/playback.test.cjs
+```
+
+These tests simulate the player and media lifecycle. Live YouTube playback still
+needs browser verification after reloading the unpacked extension and the page.
 
 ## Privacy
 

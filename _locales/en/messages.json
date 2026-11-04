@@ -9,7 +9,7 @@
   "theaterMode": { "message": "Theater Mode" },
   "theaterModeDesc": { "message": "Default to wide player layout" },
   "bufferHud": { "message": "Buffer + Speed HUD" },
-  "bufferHudDesc": { "message": "Show buffer health & download speed in the control bar" },
+  "bufferHudDesc": { "message": "Show buffer health, download speed & estimated live delay" },
   "autoplay": { "message": "Autoplay" },
   "autoplayDesc": { "message": "Control YouTube's autoplay-next toggle" },
   "hideContinueWatching": { "message": "Hide Continue Watching" },
@@ -27,5 +27,7 @@
   "hudHealthy": { "message": "Buffer healthy" },
   "hudOk": { "message": "Buffer ok" },
   "hudLow": { "message": "Buffer low" },
-  "hudDanger": { "message": "Buffer critical" }
+  "hudDanger": { "message": "Buffer critical" },
+  "hudLiveDelay": { "message": "Live delay" },
+  "hudLiveDelayHint": { "message": "Estimated time behind the available live edge; excludes broadcast delay." }
 }

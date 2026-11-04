@@ -145,6 +145,36 @@
     return el;
   }
 
+  function getVideo(player) {
+    return player?.querySelector("video.html5-main-video") ?? player?.querySelector("video");
+  }
+
+  function isLive(player, video) {
+    // isLiveContent also marks archived streams, so do not use it here.
+    try {
+      return player?.getVideoData?.()?.isLive === true || video.duration === Infinity;
+    } catch {
+      return video.duration === Infinity;
+    }
+  }
+
+  function seekableRanges(video) {
+    try {
+      const ranges = video.seekable;
+      return Array.from({ length: ranges.length }, (_, i) => [ranges.start(i), ranges.end(i)])
+        .filter(([start, end]) => Number.isFinite(start) && Number.isFinite(end) && end > start);
+    } catch { return []; }
+  }
+
+  function recoveryTime(video, time, live) {
+    if (!live) return time;
+    const ranges = seekableRanges(video);
+    for (const [start, end] of ranges) {
+      if (time <= end) return Math.max(start, time);
+    }
+    return ranges.length ? ranges[ranges.length - 1][1] : null;
+  }
+
   function pickBestQuality(available) {
     // `available` is already ordered high→low by YouTube. Match the user's
     // preferred resolution; the fps dimension can't be chosen via
@@ -198,7 +228,7 @@
   // floating overlay, the readout is inserted into .ytp-right-controls so it sits
   // at the right side of the control bar, just after YouTube's own buttons.
   let speedObserverStarted = false;
-  let hudEl = null, hudBuf = null, hudSpd = null, hudTimer = null;
+  let hudEl = null, hudBuf = null, hudSpd = null, hudDelay = null, hudTimer = null;
 
   // Rolling log of {t, bytes} for videoplayback fetches (fallback estimate).
   const WINDOW_MS = 5000;
@@ -260,6 +290,7 @@
   const HUD_FALLBACK = {
     ample: "Buffer ample", healthy: "Buffer healthy", ok: "Buffer ok",
     low: "Buffer low", danger: "Buffer critical",
+    liveDelay: "Live delay", liveDelayHint: "Estimated time behind the available live edge; excludes broadcast delay.",
   };
   function describeBuf(buf) {
     const L = settings._hud || HUD_FALLBACK;
@@ -295,7 +326,9 @@
     hudBuf = document.createElement("span");
     hudSpd = document.createElement("span");
     hudSpd.style.color = "#E0E0E0";
-    hudEl.append(hudBuf, hudSpd);
+    hudDelay = document.createElement("span");
+    hudDelay.style.color = "#E0E0E0";
+    hudEl.append(hudBuf, hudSpd, hudDelay);
     // Prepend → sits at the left edge of the right-side controls, right after
     // YouTube's left-side play/volume/time group.
     rightControls.insertBefore(hudEl, rightControls.firstChild);
@@ -311,9 +344,8 @@
     if (!settings.bufferHud) { removeHud(); return; }
     if (!ensureHud()) return;
 
-    const v =
-      document.querySelector("video.html5-main-video") ||
-      document.querySelector("video");
+    const player = getPlayer();
+    const v = getVideo(player);
     if (!v) { hudEl.style.display = "none"; return; }
     hudEl.style.display = "inline-flex";
 
@@ -322,7 +354,7 @@
       for (let i = 0; i < v.buffered.length; i++) {
         if (v.buffered.start(i) <= v.currentTime + 0.1 &&
             v.currentTime <= v.buffered.end(i) + 0.1) {
-          buf = v.buffered.end(i) - v.currentTime;
+          buf = Math.max(0, v.buffered.end(i) - v.currentTime);
           break;
         }
       }
@@ -332,6 +364,15 @@
     hudBuf.textContent = d.txt;
     hudBuf.style.color = d.color;
     hudSpd.textContent = fmtBps(currentSpeedBps());
+    hudDelay.hidden = !isLive(player, v);
+    if (!hudDelay.hidden) {
+      const ranges = seekableRanges(v);
+      const edge = ranges.length ? ranges[ranges.length - 1][1] : null;
+      const delay = edge !== null && Number.isFinite(v.currentTime) && v.readyState >= 1
+        ? `${Math.max(0, edge - v.currentTime).toFixed(1)}s` : "--";
+      hudDelay.textContent = `${settings._hud?.liveDelay || HUD_FALLBACK.liveDelay} ≈ ${delay}`;
+      hudDelay.title = settings._hud?.liveDelayHint || HUD_FALLBACK.liveDelayHint;
+    }
   }
 
   // ─── Autoplay toggle ───────────────────────────────────────────────────────
@@ -416,18 +457,93 @@
   let lastBufferedEnd = -1;
   let lastDataAt = 0; // performance.now() of the last videoplayback bytes seen
   let rescuedAt = 0;
+  let recovery = null;
+  let lastPosition = null;
+  let lastUserGesture = 0;
+  let navigating = false;
+
+  function cancelRecovery() {
+    recovery = null;
+    stallSince = 0;
+    lastBufferedEnd = -1;
+  }
+
+  // User input takes precedence over a pending automatic seek.
+  for (const event of ["pointerdown", "keydown"]) {
+    document.addEventListener(event, () => {
+      lastUserGesture = performance.now();
+      cancelRecovery();
+    }, true);
+  }
+  document.addEventListener("seeking", (event) => {
+    const video = getVideo(getPlayer());
+    if (event.target !== video) return;
+    const now = performance.now();
+    const isUserSeek = now - lastUserGesture < 1500;
+    if (isUserSeek) {
+      cancelRecovery();
+    }
+  }, true);
 
   setInterval(() => {
-    const video =
-      document.querySelector("video.html5-main-video") ||
-      document.querySelector("video");
     const player = getPlayer();
-    if (!video || !player || video.paused || video.readyState >= 3) {
+    const video = getVideo(player);
+    if (navigating || !player) {
+      cancelRecovery();
+      lastPosition = null;
+      return;
+    }
+    const now = performance.now();
+    if (!video) {
+      stallSince = 0;
+      if (recovery && now >= recovery.until) cancelRecovery();
+      return;
+    }
+    if (player.classList.contains("ad-showing")) {
+      cancelRecovery();
       stallSince = 0;
       return;
     }
+    const videoId = player.getVideoData?.()?.video_id;
+    if (lastPosition && (lastPosition.player !== player || (videoId && lastPosition.videoId !== videoId))) {
+      cancelRecovery();
+      lastPosition = null;
+    }
+    if (video.paused || video.ended) {
+      cancelRecovery();
+      return;
+    }
 
-    const now = performance.now();
+    // Reacquire the element on each tick: quality changes can replace it.
+    // Keep the checkpoint briefly even after a successful seek because the
+    // media source can reset again after the quality request completes.
+    if (recovery) {
+      if (recovery.player !== player || (videoId && recovery.videoId !== videoId) || now >= recovery.until) {
+        recovery = null;
+      } else {
+        const target = recoveryTime(video, recovery.time, recovery.live);
+        if (target !== null && !video.seeking && video.currentTime < target - 2) {
+          player.seekTo?.(target, true);
+        }
+        return;
+      }
+    }
+    if (video.seeking) { stallSince = 0; return; }
+
+    const curTime = Number.isFinite(video.currentTime) ? video.currentTime : null;
+    const isUserSeek = now - lastUserGesture < 1500;
+    if (curTime !== null && video.readyState >= 1) {
+      // Do not overwrite a valid checkpoint if playback dropped backwards
+      // without user interaction (e.g. pipeline reset / buffer crash to 0).
+      if (!lastPosition || isUserSeek || curTime >= lastPosition.time - 2) {
+        lastPosition = { player, videoId, time: curTime };
+      }
+    }
+    if (video.readyState >= 3) {
+      stallSince = 0;
+      lastBufferedEnd = -1;
+      return;
+    }
 
     // Data is still arriving (even slowly) → not a stall, leave the buffer
     // alone and let YouTube's own ABR deal with the slow connection.
@@ -459,12 +575,22 @@
 
     // Capture the resume position before changing quality. YouTube may rebuild
     // the media source synchronously inside applyQuality(), during which the
-    // raw video's currentTime can briefly fall back to 0. Reading it afterward
-    // would turn this in-place recovery into seekTo(0) and restart the video.
-    const resumeTime = video.currentTime;
+    // raw video's currentTime can briefly fall back to 0. If currentTime has
+    // already dropped to 0 or fallen backward without user interaction, use the
+    // last valid checkpoint so recovery never turns into seekTo(0).
+    let resumeTime = video.currentTime;
+    if (lastPosition && (!videoId || lastPosition.videoId === videoId) && Number.isFinite(lastPosition.time)) {
+      if (!Number.isFinite(resumeTime) || video.readyState === 0 || resumeTime < lastPosition.time - 2) {
+        resumeTime = lastPosition.time;
+      }
+    }
     if (!Number.isFinite(resumeTime) || resumeTime < 0) return;
+    const live = isLive(player, video);
+    const target = recoveryTime(video, resumeTime, live);
+    if (target === null || typeof player.seekTo !== "function") return;
 
     rescuedAt = now;
+    recovery = { player, videoId, time: resumeTime, live, until: now + 10000 };
     stallSince = 0;
     lastBufferedEnd = -1; // the rescue clears the buffer — track it afresh
     if (!qualityRelaxed) {
@@ -472,33 +598,21 @@
       applyQuality(player, true);
     }
     // Re-seek to the same spot: aborts hung media requests and restarts them.
-    player.seekTo?.(resumeTime, true);
-
-    // YouTube tears down and rebuilds its media pipeline asynchronously after
-    // a quality change; the synchronous seek above can land in the dying
-    // pipeline and be dropped, leaving the player to restart from 0. Verify
-    // the position a moment later and re-assert it — but only if it fell
-    // BACKWARD (the reset case), never undo forward progress.
-    (async () => {
-      const v =
-        document.querySelector("video.html5-main-video") ||
-        document.querySelector("video");
-      const p = getPlayer();
-      if (!v || !p) return;
-      await new Promise((r) => setTimeout(r, 500));
-      if (!v.isConnected || v.currentTime >= resumeTime - 2) return;
-      p.seekTo?.(resumeTime, true);
-      await new Promise((r) => setTimeout(r, 250));
-      if (v.isConnected && v.currentTime < resumeTime - 2) {
-        // Last resort on the raw element; YouTube's player syncs to element
-        // seeks via its own seeking listener.
-        try { v.currentTime = resumeTime; } catch { /* mid-seek */ }
-      }
-    })();
+    player.seekTo(target, true);
   }, 1000);
 
   // ─── SPA navigation ────────────────────────────────────────────────────────
+  document.addEventListener("yt-navigate-start", () => {
+    navigating = true;
+    cancelRecovery();
+    lastPosition = null;
+  });
   document.addEventListener("yt-navigate-finish", () => {
+    navigating = false;
+    cancelRecovery();
+    lastPosition = null;
+    rescuedAt = 0;
+    lastDataAt = 0;
     qualityRelaxed = false; // fresh video → try the preferred pin again
     stallSince = 0;
     lastBufferedEnd = -1;

@@ -56,6 +56,8 @@ async function hudLabels() {
     ok: m("hudOk"),
     low: m("hudLow"),
     danger: m("hudDanger"),
+    liveDelay: m("hudLiveDelay"),
+    liveDelayHint: m("hudLiveDelayHint"),
   };
 }
 
