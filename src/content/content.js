@@ -11,10 +11,10 @@ let settings = {
   preferredQuality: "hd2160",
   preferredFps: 60,
   autoQualityFallback: true,
-  theaterMode: false,
-  bufferHud: false,
-  autoplay: true,
-  hideContinueWatching: false,
+  theaterMode: true,
+  bufferHud: true,
+  autoplay: false,
+  hideContinueWatching: true,
 };
 
 // True only while this content script's extension context is still alive.

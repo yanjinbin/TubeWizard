@@ -7,10 +7,10 @@ const DEFAULT_SETTINGS = {
   preferredQuality: "hd2160",
   preferredFps: 60,
   autoQualityFallback: true,
-  theaterMode: false,
-  bufferHud: false,
-  autoplay: true,
-  hideContinueWatching: false,
+  theaterMode: true,
+  bufferHud: true,
+  autoplay: false,
+  hideContinueWatching: true,
 };
 
 function el(id) {
