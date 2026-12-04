@@ -46,12 +46,17 @@ Chrome's interface language (with English as the extension fallback).
 - **Hide Continue Watching** — Remove the continue-watching mini-player popup
   that appears in the bottom-right corner when navigating away from a video.
 - **Buffer + Speed HUD** — Optional live buffer health and download speed in the
-  player control bar, with zero extra network usage. Live streams also show the
+  player control bar, with zero extra network usage. The speed is coloured by
+  headroom over the bitrate your preferred quality and FPS need (capped by the
+  best quality the video offers): green ≥ 2×, light green ≥ 1.5×, yellow ≥ 1×,
+  orange ≥ 0.5×, red below. Hover it to see the requirement. Live streams also show the
   estimated time behind the available live edge (`seekable.end - currentTime`),
   excluding broadcast delay. Missing timing data is shown as `--`.
 - **Stall recovery** — Preserve the playback position while retrying a stalled
-  stream. Recovery checks for delayed media resets for up to 10 seconds and
-  stops on navigation, pause, or user input. Live seeks stay within the current
+  stream. When playback starves, a rewind guard keeps the last good position:
+  if YouTube reloads the stream at an earlier time, the guard seeks back. The
+  guard stays on until playback has been healthy for 10 seconds, and stops on
+  navigation, pause, or user input. Live seeks stay within the current
   seekable window; content that has expired from that window cannot be restored.
 
 ## Install

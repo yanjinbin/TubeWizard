@@ -77,8 +77,8 @@ function setup({ live = false, time = 120 } = {}) {
     now = until;
   };
   state.emit = (type, props = {}) => (listeners.get(type) || []).forEach(fn => fn({ target: state.video, ...props }));
-  state.hud = () => {
-    windowListeners.get('yte:settings')({ detail: { bufferHud: true, autoQuality: false } });
+  state.hud = (extra = {}) => {
+    windowListeners.get('yte:settings')({ detail: { bufferHud: true, autoQuality: false, ...extra } });
     return controls.children.at(-1);
   };
   return state;
@@ -174,14 +174,85 @@ test('recovery does not undo forward playback progress', async () => {
   assert.equal(s.seeks.length, count);
 });
 
-test('recovery expires instead of forcing an old position indefinitely', async () => {
+test('recovery expires after playback stays healthy for the grace period', async () => {
   const s = setup();
   await s.advance(19000);
-  s.video.currentTime = 0;
   s.video.readyState = 4;
+  s.video.currentTime = 125;
+  await s.advance(11000);
+  s.video.currentTime = 0;
   const count = s.seeks.length;
   await s.advance(2000);
   assert.equal(s.seeks.length, count);
+});
+
+test('a rewind by YouTube while stalled is undone even when playback resumes', async () => {
+  const s = setup();
+  s.video.readyState = 4;
+  await s.advance(1000);
+  s.video.readyState = 2;
+  await s.advance(2000);
+  // YouTube reloads the stream at an earlier position and plays on.
+  s.video.currentTime = 110;
+  s.video.readyState = 4;
+  await s.advance(1000);
+  assert.deepEqual(s.seeks, [120]);
+});
+
+test('a rewind by YouTube shortly after a stall clears is undone', async () => {
+  const s = setup();
+  s.video.readyState = 4;
+  await s.advance(1000);
+  s.video.readyState = 2;
+  await s.advance(1000);
+  s.video.readyState = 4;
+  s.video.currentTime = 121;
+  await s.advance(3000);
+  s.video.currentTime = 100;
+  await s.advance(1000);
+  assert.deepEqual(s.seeks, [121]);
+});
+
+test('a hanging rewind seek by YouTube is overridden', async () => {
+  const s = setup();
+  s.video.readyState = 4;
+  await s.advance(1000);
+  s.video.readyState = 1;
+  s.video.seeking = true;
+  s.video.currentTime = 105;
+  s.emit('seeking');
+  await s.advance(1000);
+  assert.deepEqual(s.seeks, [120]);
+});
+
+test('a slow user seek backward is not undone by the stall guard', async () => {
+  const s = setup();
+  s.video.readyState = 4;
+  await s.advance(1000);
+  s.emit('pointerdown');
+  await s.advance(2500); // scrubbing the progress bar
+  s.emit('pointerup');
+  s.video.currentTime = 30;
+  s.video.seeking = true;
+  s.video.readyState = 1;
+  s.emit('seeking');
+  await s.advance(3000);
+  s.video.seeking = false;
+  await s.advance(12000);
+  assert.ok(s.seeks.every(t => t <= 30), `unexpected seeks ${s.seeks}`);
+});
+
+test('a looping video wrapping to the start is not treated as a rewind', async () => {
+  const s = setup({ time: 599 });
+  s.video.loop = true;
+  s.video.readyState = 4;
+  await s.advance(1000);
+  s.video.currentTime = 0;
+  s.video.readyState = 2;
+  await s.advance(1000);
+  s.video.currentTime = 0.5;
+  await s.advance(10000);
+  assert.ok(s.seeks.every(t => t < 5), `unexpected seeks ${s.seeks}`);
 });
 
 test('changing the video identity cancels recovery without navigation events', async () => {
@@ -303,3 +374,52 @@ test('transient pause event during media reload does not cancel recovery', async
   assert.equal(s.seeks.at(-1), 120);
 });
 
+
+// ─── Speed colour vs the bitrate the preferred quality needs ─────────────────
+function speedEl(s, kbps, settings) {
+  s.player.getStatsForNerds = () => ({ bandwidth_kbps: String(kbps) });
+  return s.hud(settings).children[1];
+}
+
+test('speed below the preferred quality bitrate is red', () => {
+  const s = setup();
+  const el = speedEl(s, 8000, { preferredQuality: 'hd2160', preferredFps: 60 });
+  assert.equal(el.textContent, '8.0 Mbps');
+  assert.equal(el.style.color, '#ff6b6b');
+  assert.match(el.title, /30 Mbps.*2160p60/);
+});
+
+test('speed well above the preferred quality bitrate is green', () => {
+  const s = setup();
+  const el = speedEl(s, 70000, { preferredQuality: 'hd2160', preferredFps: 60 });
+  assert.equal(el.style.color, '#7CFC9B');
+});
+
+test('speed just above the requirement is yellow', () => {
+  const s = setup();
+  const el = speedEl(s, 22000, { preferredQuality: 'hd2160', preferredFps: 30 });
+  assert.equal(el.style.color, '#FFD93D');
+  assert.match(el.title, /20 Mbps.*2160p30/);
+});
+
+test('speed requirement is capped by the best quality the video offers', () => {
+  const s = setup();
+  s.player.getAvailableQualityLevels = () => ['hd1080', 'hd720', 'medium', 'auto'];
+  const el = speedEl(s, 12000, { preferredQuality: 'hd2160', preferredFps: 30 });
+  assert.match(el.title, /5 Mbps.*1080p30/);
+  assert.equal(el.style.color, '#7CFC9B');
+});
+
+test('60 fps does not raise the requirement below 720p', () => {
+  const s = setup();
+  s.player.getAvailableQualityLevels = () => ['large', 'medium'];
+  const el = speedEl(s, 1000, { preferredQuality: 'large', preferredFps: 60 });
+  assert.match(el.title, /1\.1 Mbps.*480p$/);
+});
+
+test('unknown speed stays neutral', () => {
+  const s = setup();
+  const el = speedEl(s, 0, { preferredQuality: 'hd1080', preferredFps: 30 });
+  assert.equal(el.textContent, '... Mbps');
+  assert.equal(el.style.color, '#E0E0E0');
+});

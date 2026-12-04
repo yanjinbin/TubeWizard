@@ -302,6 +302,53 @@
   }
   const fmtBps = (b) => (!b ? "... Mbps" : `${(b / 1e6).toFixed(1)} Mbps`);
 
+  // Sustained bitrate (Mbps, 30 fps) needed to hold each quality without
+  // rebuffering. Based on YouTube's recommended connection speeds; levels
+  // YouTube does not publish are interpolated from typical VP9/AV1 streams.
+  const QUALITY_MBPS = {
+    hd4320: 50, hd2160: 20, hd1440: 10, hd1080p: 8, hd1080: 5,
+    hd720: 2.5, large: 1.1, medium: 0.7, small: 0.5, tiny: 0.3,
+  };
+  const QUALITY_LABEL = {
+    hd4320: "4320p", hd2160: "2160p", hd1440: "1440p", hd1080p: "1080p+", hd1080: "1080p",
+    hd720: "720p", large: "480p", medium: "360p", small: "240p", tiny: "144p",
+  };
+  const HIGH_FPS_FACTOR = 1.5; // 60 fps renditions exist only at 720p and up
+
+  // The quality the user actually aims for on this video: the preferred level,
+  // capped by the best one the video offers.
+  function targetQuality(player) {
+    const pref = settings.preferredQuality;
+    const idx = QUALITY_ORDER.indexOf(pref);
+    if (idx === -1) return null;
+    const available = player?.getAvailableQualityLevels?.();
+    if (!available?.length) return pref;
+    return QUALITY_ORDER.slice(idx).find((q) => available.includes(q)) ?? pref;
+  }
+
+  function requiredSpeed(player) {
+    const q = targetQuality(player);
+    if (!q) return null;
+    const hfrCapable = QUALITY_ORDER.indexOf(q) <= QUALITY_ORDER.indexOf("hd720");
+    const highFps = hfrCapable && Number(settings.preferredFps) >= 60;
+    const mbps = QUALITY_MBPS[q] * (highFps ? HIGH_FPS_FACTOR : 1);
+    const fps = hfrCapable ? (highFps ? "60" : "30") : "";
+    return { bps: mbps * 1e6, label: `≥ ${+mbps.toFixed(1)} Mbps · ${QUALITY_LABEL[q]}${fps}` };
+  }
+
+  // Colour bands by headroom over the required bitrate, same palette as the
+  // buffer readout: ≥2× ample, ≥1.5× healthy, ≥1× just enough, ≥0.5× will
+  // rebuffer at times, below that the preferred quality cannot be held.
+  function speedColor(bps, need) {
+    if (!bps || !need) return "#E0E0E0";
+    const r = bps / need;
+    if (r >= 2) return "#7CFC9B";
+    if (r >= 1.5) return "#9CE37D";
+    if (r >= 1) return "#FFD93D";
+    if (r >= 0.5) return "#FFA64D";
+    return "#ff6b6b";
+  }
+
   function scheduleHud() {
     if (!settings.bufferHud) { removeHud(); return; }
     startSpeedObserver();
@@ -363,7 +410,11 @@
     const d = describeBuf(buf);
     hudBuf.textContent = d.txt;
     hudBuf.style.color = d.color;
-    hudSpd.textContent = fmtBps(currentSpeedBps());
+    const bps = currentSpeedBps();
+    const need = requiredSpeed(player);
+    hudSpd.textContent = fmtBps(bps);
+    hudSpd.style.color = speedColor(bps, need?.bps);
+    hudSpd.title = need?.label ?? "";
     hudDelay.hidden = !isLive(player, v);
     if (!hudDelay.hidden) {
       const ranges = seekableRanges(v);
@@ -451,7 +502,16 @@
   // chunks arrive seconds apart, so buffered.end() can stand still for a while
   // even though data is flowing. The byte-arrival log is the ground truth —
   // recent bytes mean the connection is healthy, no matter how slowly.
+  //
+  // Independent of the rescue, YouTube's own error handling can reload the
+  // stream at an earlier position while it is starved, and then play on from
+  // there. So a rewind guard is armed as soon as playback starves: until
+  // playback has been healthy for GUARD_GRACE_MS, any backward jump that the
+  // user did not ask for is seeked back to the last good position.
   const STALL_MS = 8000;
+  const GUARD_GRACE_MS = 10000;
+  const USER_GESTURE_MS = 1500;
+  const REWIND_TOLERANCE = 2;
   let qualityRelaxed = false;
   let stallSince = 0;
   let lastBufferedEnd = -1;
@@ -475,15 +535,29 @@
       cancelRecovery();
     }, true);
   }
+  // Scrubbing the progress bar can last longer than the gesture window; the
+  // seek fires on release.
+  document.addEventListener("pointerup", () => { lastUserGesture = performance.now(); }, true);
+
+  // A user seek is the new good position, even if it lands earlier and takes
+  // long to complete on a slow link. Record it now: the watchdog does not
+  // update the checkpoint while the element is seeking.
   document.addEventListener("seeking", (event) => {
-    const video = getVideo(getPlayer());
-    if (event.target !== video) return;
-    const now = performance.now();
-    const isUserSeek = now - lastUserGesture < 1500;
-    if (isUserSeek) {
-      cancelRecovery();
+    const player = getPlayer();
+    const video = getVideo(player);
+    if (!video || event.target !== video) return;
+    if (performance.now() - lastUserGesture >= USER_GESTURE_MS) return;
+    cancelRecovery();
+    if (Number.isFinite(video.currentTime)) {
+      lastPosition = { player, videoId: player.getVideoData?.()?.video_id, time: video.currentTime };
     }
   }, true);
+
+  // A looping video legitimately jumps from its end back to the start.
+  function loopWrapped(video, curTime) {
+    return video.loop && lastPosition && Number.isFinite(video.duration) &&
+      lastPosition.time >= video.duration - 3 && curTime < 3;
+  }
 
   setInterval(() => {
     const player = getPlayer();
@@ -514,31 +588,51 @@
       return;
     }
 
+    const curTime = Number.isFinite(video.currentTime) ? video.currentTime : null;
+    if (curTime !== null && loopWrapped(video, curTime)) {
+      cancelRecovery();
+      lastPosition = { player, videoId, time: curTime };
+    }
+
     // Reacquire the element on each tick: quality changes can replace it.
-    // Keep the checkpoint briefly even after a successful seek because the
-    // media source can reset again after the quality request completes.
+    if (recovery && (recovery.player !== player || (videoId && recovery.videoId !== videoId))) {
+      recovery = null;
+    }
+    const isUserSeek = now - lastUserGesture < USER_GESTURE_MS;
+    if (curTime !== null && video.readyState >= 1 && !video.seeking) {
+      // Do not overwrite a valid checkpoint if playback dropped backwards
+      // without user interaction (e.g. pipeline reset / buffer crash to 0).
+      if (!lastPosition || isUserSeek || curTime >= lastPosition.time - REWIND_TOLERANCE) {
+        lastPosition = { player, videoId, time: curTime };
+        if (recovery && (isUserSeek || curTime > recovery.time)) recovery.time = curTime;
+      }
+    }
+
+    const starving = video.readyState < 3 || video.seeking;
+    if (!recovery && video.readyState < 3) {
+      const time = lastPosition?.time ?? curTime;
+      if (time !== null) {
+        recovery = { player, videoId, time, live: isLive(player, video), until: 0 };
+      }
+    }
     if (recovery) {
-      if (recovery.player !== player || (videoId && recovery.videoId !== videoId) || now >= recovery.until) {
+      // The media source can reset again after the stream recovers, so keep
+      // guarding until playback has been healthy for the grace period.
+      if (starving) recovery.until = now + GUARD_GRACE_MS;
+      if (now >= recovery.until) {
         recovery = null;
       } else {
+        // Seeking does not block this: a stuck rewind seek must be replaced.
+        // Our own seek sets currentTime to the target, so it never re-fires.
         const target = recoveryTime(video, recovery.time, recovery.live);
-        if (target !== null && !video.seeking && video.currentTime < target - 2) {
+        if (target !== null && curTime !== null && curTime < target - REWIND_TOLERANCE) {
           player.seekTo?.(target, true);
+          return;
         }
-        return;
       }
     }
     if (video.seeking) { stallSince = 0; return; }
 
-    const curTime = Number.isFinite(video.currentTime) ? video.currentTime : null;
-    const isUserSeek = now - lastUserGesture < 1500;
-    if (curTime !== null && video.readyState >= 1) {
-      // Do not overwrite a valid checkpoint if playback dropped backwards
-      // without user interaction (e.g. pipeline reset / buffer crash to 0).
-      if (!lastPosition || isUserSeek || curTime >= lastPosition.time - 2) {
-        lastPosition = { player, videoId, time: curTime };
-      }
-    }
     if (video.readyState >= 3) {
       stallSince = 0;
       lastBufferedEnd = -1;
@@ -590,7 +684,7 @@
     if (target === null || typeof player.seekTo !== "function") return;
 
     rescuedAt = now;
-    recovery = { player, videoId, time: resumeTime, live, until: now + 10000 };
+    recovery = { player, videoId, time: resumeTime, live, until: now + GUARD_GRACE_MS };
     stallSince = 0;
     lastBufferedEnd = -1; // the rescue clears the buffer — track it afresh
     if (!qualityRelaxed) {
