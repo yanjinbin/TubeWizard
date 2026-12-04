@@ -229,9 +229,11 @@
   // at the right side of the control bar, just after YouTube's own buttons.
   let speedObserverStarted = false;
   let hudEl = null, hudBuf = null, hudSpd = null, hudDelay = null, hudTimer = null;
+  let hudTip = null, hudTipFor = null;
 
-  // Rolling log of {t, bytes} for videoplayback fetches (fallback estimate).
-  const WINDOW_MS = 5000;
+  // Rolling log of {t, bytes} for videoplayback fetches. Bytes are counted when
+  // a response ends, so the window spans several multi-second segments.
+  const WINDOW_MS = 10000;
   const byteLog = [];
 
   // Zero extra I/O: record bytes downloaded per videoplayback request, timestamped
@@ -257,8 +259,10 @@
     } catch { /* PerformanceObserver unsupported */ }
   }
 
-  // Preferred: YouTube's own connection-bandwidth estimate (matches the
-  // "Connection Speed" line in Stats for nerds). Returns bits/sec or null.
+  // YouTube's link estimate ("Connection Speed" in Stats for nerds): throughput
+  // while a request is in flight. It ignores the idle gaps between requests
+  // (latency, SABR rate limiting), so it can sit well above what actually
+  // arrives. Returns bits/sec or null.
   function getYtBandwidthBps() {
     const player = getPlayer();
     const stats = player?.getStatsForNerds?.();
@@ -271,7 +275,8 @@
     return kbps > 0 ? kbps * 1000 : null;
   }
 
-  // Fallback: average throughput over the last WINDOW_MS of real time.
+  // Effective throughput: bytes that actually arrived over the last WINDOW_MS
+  // of wall-clock time, gaps included.
   function getWindowBps() {
     const cutoff = performance.now() - WINDOW_MS;
     let bytes = 0;
@@ -281,19 +286,21 @@
     return (bytes * 8) / (WINDOW_MS / 1000);
   }
 
-  // Speed shown by the HUD: YouTube's estimate when available, else the window avg.
-  function currentSpeedBps() {
-    return getYtBandwidthBps() ?? getWindowBps();
-  }
 
   // Labels are injected from the isolated world (chrome.i18n); fall back to en.
   const HUD_FALLBACK = {
     ample: "Buffer ample", healthy: "Buffer healthy", ok: "Buffer ok",
     low: "Buffer low", danger: "Buffer critical",
-    liveDelay: "Live delay", liveDelayHint: "Estimated time behind the available live edge; excludes broadcast delay.",
+    liveDelay: "Live delay", link: "Link", liveDelayHint: "Estimated time behind the available live edge; excludes broadcast delay.",
   };
-  function describeBuf(buf) {
+  // room: seconds between the playhead and the live edge, null for VOD. A live
+  // stream cannot buffer past the edge, so a buffer that reaches it is full
+  // even when it is only a few seconds long.
+  function describeBuf(buf, room) {
     const L = settings._hud || HUD_FALLBACK;
+    if (room != null && buf >= 1 && buf < 15 && buf >= room - 1) {
+      return { txt: `${L.healthy} ${buf.toFixed(buf >= 8 ? 0 : 1)}s`, color: "#9CE37D" };
+    }
     if (buf >= 30) return { txt: `${L.ample} ${buf.toFixed(0)}s`, color: "#7CFC9B" };
     if (buf >= 15) return { txt: `${L.healthy} ${buf.toFixed(0)}s`, color: "#9CE37D" };
     if (buf >= 8)  return { txt: `${L.ok} ${buf.toFixed(0)}s`, color: "#FFD93D" };
@@ -336,15 +343,15 @@
     return { bps: mbps * 1e6, label: `≥ ${+mbps.toFixed(1)} Mbps · ${QUALITY_LABEL[q]}${fps}` };
   }
 
-  // Colour bands by headroom over the required bitrate, same palette as the
-  // buffer readout: ≥2× ample, ≥1.5× healthy, ≥1× just enough, ≥0.5× will
-  // rebuffer at times, below that the preferred quality cannot be held.
+  // The required speeds are YouTube's recommendations and already include
+  // headroom over the stream bitrate, so meeting one is enough for green.
+  // ≥0.75× usually holds with a short buffer, ≥0.5× rebuffers at times, below
+  // that the preferred quality cannot be held.
   function speedColor(bps, need) {
     if (!bps || !need) return "#E0E0E0";
     const r = bps / need;
-    if (r >= 2) return "#7CFC9B";
-    if (r >= 1.5) return "#9CE37D";
-    if (r >= 1) return "#FFD93D";
+    if (r >= 1) return "#7CFC9B";
+    if (r >= 0.75) return "#FFD93D";
     if (r >= 0.5) return "#FFA64D";
     return "#ff6b6b";
   }
@@ -376,13 +383,52 @@
     hudDelay = document.createElement("span");
     hudDelay.style.color = "#E0E0E0";
     hudEl.append(hudBuf, hudSpd, hudDelay);
+    for (const el of [hudSpd, hudDelay]) {
+      el.addEventListener("mouseenter", () => showHudTip(el));
+      el.addEventListener("mouseleave", hideHudTip);
+    }
     // Prepend → sits at the left edge of the right-side controls, right after
     // YouTube's left-side play/volume/time group.
     rightControls.insertBefore(hudEl, rightControls.firstChild);
     return true;
   }
 
+  // The native title tooltip does not show over the player, so draw our own,
+  // above the hovered readout and inside the player box.
+  function showHudTip(el) {
+    const player = getPlayer();
+    const text = el.dataset.tip;
+    if (!player || !text) { hideHudTip(); return; }
+    if (!hudTip || !hudTip.isConnected) {
+      hudTip = document.createElement("div");
+      hudTip.className = "yte-hud-tip";
+      hudTip.style.cssText = [
+        "position:absolute", "z-index:1002", "max-width:320px", "padding:5px 9px",
+        "border-radius:4px", "background:rgba(28,28,28,.9)", "color:#fff",
+        "font:500 12px/1.4 Roboto,Arial,sans-serif", "white-space:normal",
+        "pointer-events:none",
+      ].join(";");
+      player.appendChild(hudTip);
+    }
+    hudTipFor = el;
+    hudTip.textContent = text;
+    hudTip.hidden = false;
+    const box = player.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const w = hudTip.offsetWidth;
+    const center = r.left - box.left + r.width / 2;
+    hudTip.style.left = `${Math.max(8, Math.min(center - w / 2, box.width - w - 8))}px`;
+    hudTip.style.bottom = `${box.bottom - r.top + 8}px`;
+  }
+
+  function hideHudTip() {
+    hudTipFor = null;
+    if (hudTip) hudTip.hidden = true;
+  }
+
   function removeHud() {
+    hideHudTip();
+    if (hudTip) { hudTip.remove(); hudTip = null; }
     if (hudEl) { hudEl.remove(); hudEl = null; }
     if (hudTimer) { clearInterval(hudTimer); hudTimer = null; }
   }
@@ -407,22 +453,33 @@
       }
     } catch { /* buffered may throw mid-seek */ }
 
-    const d = describeBuf(buf);
+    const live = isLive(player, v);
+    const ranges = live ? seekableRanges(v) : [];
+    const edge = ranges.length ? ranges[ranges.length - 1][1] : null;
+    const room = edge !== null && Number.isFinite(v.currentTime) && v.readyState >= 1
+      ? Math.max(0, edge - v.currentTime) : null;
+
+    const d = describeBuf(buf, room);
     hudBuf.textContent = d.txt;
     hudBuf.style.color = d.color;
-    const bps = currentSpeedBps();
+    const bps = getWindowBps();
+    const link = getYtBandwidthBps();
     const need = requiredSpeed(player);
     hudSpd.textContent = fmtBps(bps);
-    hudSpd.style.color = speedColor(bps, need?.bps);
-    hudSpd.title = need?.label ?? "";
-    hudDelay.hidden = !isLive(player, v);
-    if (!hudDelay.hidden) {
-      const ranges = seekableRanges(v);
-      const edge = ranges.length ? ranges[ranges.length - 1][1] : null;
-      const delay = edge !== null && Number.isFinite(v.currentTime) && v.readyState >= 1
-        ? `${Math.max(0, edge - v.currentTime).toFixed(1)}s` : "--";
+    // The number is what arrived; the colour is headroom for the preferred
+    // quality. Effective throughput cannot show headroom: the player (and SABR
+    // rate limiting) stops fetching at a few seconds of read-ahead, which caps
+    // it near the current stream bitrate. Judge capacity by the link estimate.
+    hudSpd.style.color = speedColor(link ?? bps, need?.bps);
+    hudSpd.dataset.tip = [link && `${settings._hud?.link || HUD_FALLBACK.link} ${fmtBps(link)}`, need?.label].filter(Boolean).join(" · ");
+    hudDelay.hidden = !live;
+    if (live) {
+      const delay = room !== null ? `${room.toFixed(1)}s` : "--";
       hudDelay.textContent = `${settings._hud?.liveDelay || HUD_FALLBACK.liveDelay} ≈ ${delay}`;
-      hudDelay.title = settings._hud?.liveDelayHint || HUD_FALLBACK.liveDelayHint;
+      hudDelay.dataset.tip = settings._hud?.liveDelayHint || HUD_FALLBACK.liveDelayHint;
+    }
+    if (hudTipFor) {
+      if (hudTipFor.hidden) hideHudTip(); else showHudTip(hudTipFor);
     }
   }
 

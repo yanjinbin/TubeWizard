@@ -14,7 +14,7 @@ function setup({ live = false, time = 120 } = {}) {
   const elements = new Map();
   function element() {
     return {
-      style: {}, children: [], isConnected: true,
+      style: {}, dataset: {}, children: [], isConnected: true,
       append(...children) { this.children.push(...children); },
       appendChild(child) { this.append(child); },
       insertBefore(child) { this.append(child); },
@@ -58,7 +58,7 @@ function setup({ live = false, time = 120 } = {}) {
     window, document, performance: { now: () => now },
     HTMLVideoElement: class {}, DOMException, CustomEvent: class {},
     MutationObserver: class { observe() {} disconnect() {} },
-    PerformanceObserver: class { observe() {} },
+    PerformanceObserver: class { constructor(fn) { state.perf = fn; } observe() {} },
     setInterval: (fn, ms) => addTimer(fn, ms, true),
     setTimeout: (fn, ms) => addTimer(fn, ms, false),
     clearInterval: id => timers.delete(id), clearTimeout: id => timers.delete(id),
@@ -76,6 +76,8 @@ function setup({ live = false, time = 120 } = {}) {
     }
     now = until;
   };
+  // Bytes of videoplayback that arrived just now.
+  state.download = bytes => state.perf?.({ getEntries: () => [{ name: 'https://x.googlevideo.com/videoplayback', transferSize: bytes }] });
   state.emit = (type, props = {}) => (listeners.get(type) || []).forEach(fn => fn({ target: state.video, ...props }));
   state.hud = (extra = {}) => {
     windowListeners.get('yte:settings')({ detail: { bufferHud: true, autoQuality: false, ...extra } });
@@ -376,45 +378,48 @@ test('transient pause event during media reload does not cancel recovery', async
 
 
 // ─── Speed colour vs the bitrate the preferred quality needs ─────────────────
-function speedEl(s, kbps, settings) {
-  s.player.getStatsForNerds = () => ({ bandwidth_kbps: String(kbps) });
+// mbps of effective throughput over the 10 s window; link is YouTube's estimate.
+function speedEl(s, mbps, settings, link) {
+  if (link) s.player.getStatsForNerds = () => ({ bandwidth_kbps: String(link * 1000) });
+  s.hud(settings);
+  if (mbps) s.download(mbps * 1e6 * 10 / 8);
   return s.hud(settings).children[1];
 }
 
 test('speed below the preferred quality bitrate is red', () => {
   const s = setup();
-  const el = speedEl(s, 8000, { preferredQuality: 'hd2160', preferredFps: 60 });
+  const el = speedEl(s, 8, { preferredQuality: 'hd2160', preferredFps: 60 });
   assert.equal(el.textContent, '8.0 Mbps');
   assert.equal(el.style.color, '#ff6b6b');
-  assert.match(el.title, /30 Mbps.*2160p60/);
+  assert.match(el.dataset.tip, /30 Mbps.*2160p60/);
 });
 
 test('speed well above the preferred quality bitrate is green', () => {
   const s = setup();
-  const el = speedEl(s, 70000, { preferredQuality: 'hd2160', preferredFps: 60 });
+  const el = speedEl(s, 70, { preferredQuality: 'hd2160', preferredFps: 60 });
   assert.equal(el.style.color, '#7CFC9B');
 });
 
-test('speed just above the requirement is yellow', () => {
+test('speed that meets the requirement is green', () => {
   const s = setup();
-  const el = speedEl(s, 22000, { preferredQuality: 'hd2160', preferredFps: 30 });
-  assert.equal(el.style.color, '#FFD93D');
-  assert.match(el.title, /20 Mbps.*2160p30/);
+  const el = speedEl(s, 22, { preferredQuality: 'hd2160', preferredFps: 30 });
+  assert.equal(el.style.color, '#7CFC9B');
+  assert.match(el.dataset.tip, /20 Mbps.*2160p30/);
 });
 
 test('speed requirement is capped by the best quality the video offers', () => {
   const s = setup();
   s.player.getAvailableQualityLevels = () => ['hd1080', 'hd720', 'medium', 'auto'];
-  const el = speedEl(s, 12000, { preferredQuality: 'hd2160', preferredFps: 30 });
-  assert.match(el.title, /5 Mbps.*1080p30/);
+  const el = speedEl(s, 12, { preferredQuality: 'hd2160', preferredFps: 30 });
+  assert.match(el.dataset.tip, /5 Mbps.*1080p30/);
   assert.equal(el.style.color, '#7CFC9B');
 });
 
 test('60 fps does not raise the requirement below 720p', () => {
   const s = setup();
   s.player.getAvailableQualityLevels = () => ['large', 'medium'];
-  const el = speedEl(s, 1000, { preferredQuality: 'large', preferredFps: 60 });
-  assert.match(el.title, /1\.1 Mbps.*480p$/);
+  const el = speedEl(s, 1, { preferredQuality: 'large', preferredFps: 60 });
+  assert.match(el.dataset.tip, /1\.1 Mbps.*480p$/);
 });
 
 test('unknown speed stays neutral', () => {
@@ -422,4 +427,50 @@ test('unknown speed stays neutral', () => {
   const el = speedEl(s, 0, { preferredQuality: 'hd1080', preferredFps: 30 });
   assert.equal(el.textContent, '... Mbps');
   assert.equal(el.style.color, '#E0E0E0');
+});
+
+test('speed shows effective throughput, coloured by link headroom', () => {
+  const s = setup();
+  const el = speedEl(s, 15, { preferredQuality: 'hd2160', preferredFps: 60 }, 23);
+  assert.equal(el.textContent, '15.0 Mbps');
+  assert.equal(el.style.color, '#FFD93D');
+  assert.match(el.dataset.tip, /^Link 23\.0 Mbps · .*30 Mbps/);
+});
+
+test('rate-limited effective speed stays green on a fast link', () => {
+  const s = setup();
+  s.video.buffered = ranges([100, 125]);
+  const el = speedEl(s, 15, { preferredQuality: 'hd2160', preferredFps: 60 }, 70);
+  assert.equal(el.textContent, '15.0 Mbps');
+  assert.equal(el.style.color, '#7CFC9B');
+});
+
+// ─── Buffer colour on live streams ───────────────────────────────────────────
+// setup({ live: true }) puts the edge at 200; the playhead sits at time.
+test('live buffer that reaches the edge is healthy', () => {
+  const s = setup({ live: true, time: 197 });
+  s.video.buffered = ranges([190, 199.5]);
+  const el = s.hud().children[0];
+  assert.match(el.textContent, /healthy 2\.5s/);
+  assert.equal(el.style.color, '#9CE37D');
+});
+
+test('live buffer far from the edge uses the normal thresholds', () => {
+  const s = setup({ live: true, time: 170 });
+  s.video.buffered = ranges([165, 172]);
+  const el = s.hud().children[0];
+  assert.match(el.textContent, /critical 2\.0s/);
+  assert.equal(el.style.color, '#ff6b6b');
+});
+
+test('live with an empty buffer at the edge is not healthy', () => {
+  const s = setup({ live: true, time: 199.8 });
+  s.video.buffered = ranges([190, 199.8]);
+  assert.equal(s.hud().children[0].style.color, '#ff6b6b');
+});
+
+test('speed just below the requirement is yellow', () => {
+  const s = setup();
+  const el = speedEl(s, 16, { preferredQuality: 'hd2160', preferredFps: 30 });
+  assert.equal(el.style.color, '#FFD93D');
 });

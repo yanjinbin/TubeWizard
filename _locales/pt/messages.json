@@ -27,5 +27,17 @@
   "hudHealthy": { "message": "Buffer saudável" },
   "hudOk": { "message": "Buffer aceitável" },
   "hudLow": { "message": "Buffer baixo" },
-  "hudDanger": { "message": "Buffer crítico" }
+  "hudDanger": { "message": "Buffer crítico" },
+
+  "singlePlaybackTip": { "message": "Quando uma aba do YouTube começa a tocar, as outras abas do YouTube pausam, então só um vídeo toca por vez." },
+  "disablePipTip": { "message": "Oculta o botão de picture-in-picture e bloqueia sua API, então os vídeos nunca abrem em janela flutuante." },
+  "theaterModeTip": { "message": "Abre as páginas de vídeo no modo teatro (largo)." },
+  "bufferHudTip": { "message": "Adiciona dados à barra de controles. Buffer: segundos carregados à frente da reprodução. Velocidade: dados realmente recebidos nos últimos 10 s. Cor da velocidade: folga da conexão para a qualidade preferida. Passe o mouse sobre a velocidade para ver detalhes." },
+  "autoplayTip": { "message": "Ajusta a chave \"Reprodução automática\" do YouTube para corresponder a esta." },
+  "hideContinueWatchingTip": { "message": "Oculta o miniplayer que continua tocando no canto depois que você sai da página do vídeo." },
+  "enableAutoHdTip": { "message": "Aplica a qualidade preferida sempre que um vídeo carrega." },
+  "preferredQualityTip": { "message": "Resolução desejada. 4K e 8K exigem que o vídeo as ofereça e uma conexão rápida." },
+  "preferredFpsTip": { "message": "O YouTube escolhe a taxa de quadros. Este valor só define a velocidade esperada pelo HUD (60 fps precisa de cerca de 1,5× a taxa de bits)." },
+  "allowFallbackTip": { "message": "Se o vídeo não oferecer a qualidade preferida, usa a imediatamente inferior. Desligado, mantém a escolha do YouTube." },
+  "hudLink": { "message": "Conexão" }
 }

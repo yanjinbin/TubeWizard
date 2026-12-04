@@ -58,6 +58,7 @@ async function hudLabels() {
     danger: m("hudDanger"),
     liveDelay: m("hudLiveDelay"),
     liveDelayHint: m("hudLiveDelayHint"),
+    link: m("hudLink"),
   };
 }
 

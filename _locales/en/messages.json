@@ -29,5 +29,17 @@
   "hudLow": { "message": "Buffer low" },
   "hudDanger": { "message": "Buffer critical" },
   "hudLiveDelay": { "message": "Live delay" },
-  "hudLiveDelayHint": { "message": "Estimated time behind the available live edge; excludes broadcast delay." }
+  "hudLiveDelayHint": { "message": "Estimated time behind the available live edge; excludes broadcast delay." },
+
+  "singlePlaybackTip": { "message": "When a YouTube tab starts playing, other YouTube tabs pause, so only one video plays at a time." },
+  "disablePipTip": { "message": "Hides the Picture-in-Picture button and blocks the PiP API, so videos never open in a floating window." },
+  "theaterModeTip": { "message": "Opens watch pages in theater (wide) layout." },
+  "bufferHudTip": { "message": "Adds a readout to the player control bar. Buffer: seconds loaded ahead of the playhead. Speed: data actually received over the last 10 s. Speed colour: link headroom for your preferred quality. Hover the speed for details." },
+  "autoplayTip": { "message": "Sets YouTube's \"Autoplay next video\" toggle to match this switch." },
+  "hideContinueWatchingTip": { "message": "Hides the miniplayer that keeps a video playing in the corner after you leave the watch page." },
+  "enableAutoHdTip": { "message": "Sets the preferred quality each time a video loads." },
+  "preferredQualityTip": { "message": "Target resolution. 4K and 8K need a video that offers them and a fast connection." },
+  "preferredFpsTip": { "message": "YouTube picks the frame rate itself. This value only sets the speed the HUD expects (60 fps needs about 1.5× the bitrate)." },
+  "allowFallbackTip": { "message": "If the video does not offer the preferred quality, use the next lower one. When off, YouTube's own choice stays." },
+  "hudLink": { "message": "Link" }
 }

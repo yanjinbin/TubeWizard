@@ -27,5 +27,17 @@
   "hudHealthy": { "message": "バッファ良好" },
   "hudOk": { "message": "バッファ普通" },
   "hudLow": { "message": "バッファ低下" },
-  "hudDanger": { "message": "バッファ危険" }
+  "hudDanger": { "message": "バッファ危険" },
+
+  "singlePlaybackTip": { "message": "ある YouTube タブで再生が始まると、他の YouTube タブは一時停止し、同時に再生される動画は 1 本だけになります。" },
+  "disablePipTip": { "message": "ピクチャー・イン・ピクチャーのボタンを隠し、PiP API をブロックします。動画が小窓で表示されることはありません。" },
+  "theaterModeTip": { "message": "再生ページをシアター（ワイド）表示で開きます。" },
+  "bufferHudTip": { "message": "プレーヤーのコントロールバーに情報を表示します。バッファ：再生位置より先に読み込まれた秒数。速度：直近 10 秒に実際に受信したデータ量。速度の色：希望画質に対する回線の余裕。速度にカーソルを合わせると詳細を表示します。" },
+  "autoplayTip": { "message": "YouTube の「次の動画を自動再生」スイッチをこの設定に合わせます。" },
+  "hideContinueWatchingTip": { "message": "再生ページを離れた後に隅で再生を続けるミニプレーヤーを非表示にします。" },
+  "enableAutoHdTip": { "message": "動画を読み込むたびに希望画質を設定します。" },
+  "preferredQualityTip": { "message": "目標の解像度。4K と 8K は動画側の対応と高速な回線が必要です。" },
+  "preferredFpsTip": { "message": "フレームレートは YouTube が自動で選びます。この値は HUD が想定する速度にのみ影響します（60 fps は約 1.5 倍のビットレート）。" },
+  "allowFallbackTip": { "message": "希望画質がない動画では、次に低い画質を使います。オフの場合は YouTube の選択のままです。" },
+  "hudLink": { "message": "回線" }
 }

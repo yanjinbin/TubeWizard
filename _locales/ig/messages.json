@@ -27,5 +27,17 @@
   "hudHealthy": { "message": "Buffer dị mma" },
   "hudOk": { "message": "Buffer kwesịrị ekwesị" },
   "hudLow": { "message": "Buffer dị ntakịrị" },
-  "hudDanger": { "message": "Buffer na-adịghị mma" }
+  "hudDanger": { "message": "Buffer na-adịghị mma" },
+
+  "singlePlaybackTip": { "message": "Mgbe otu taabụ YouTube malitere ịkpọ, taabụ YouTube ndị ọzọ na-akwụsị, ka naanị otu vidiyo na-akpọ n'otu oge." },
+  "disablePipTip": { "message": "Ọ na-ezo bọtịnụ Foto-n'ime-Foto ma gbochie API ya, ka vidiyo ghara imeghe na windo na-ese n'elu." },
+  "theaterModeTip": { "message": "Ọ na-emepe ibe nlele n'usoro ụlọ ihe nkiri (sara mbara)." },
+  "bufferHudTip": { "message": "Ọ na-agbakwunye ozi na mmanya njikwa. Ebe nchekwa: sekọnd ebutelarị n'ihu ebe ọ na-akpọ. Ọsọ: data enwetara n'ezie n'ime sekọnd 10 gara aga. Agba ọsọ: ohere njikọ maka ogo ị chọrọ. Bugharịa òké n'elu ọsọ maka nkọwa." },
+  "autoplayTip": { "message": "Ọ na-eme ka mgba ọkụ \"Kpọọ akpaka\" nke YouTube dabara na nke a." },
+  "hideContinueWatchingTip": { "message": "Ọ na-ezo obere ihe ọkpụkpọ na-aga n'ihu ịkpọ na nkuku mgbe ị hapụrụ ibe nlele." },
+  "enableAutoHdTip": { "message": "Ọ na-edozi ogo ị chọrọ oge ọ bụla vidiyo bulitere." },
+  "preferredQualityTip": { "message": "Mkpebi ebumnuche. 4K na 8K chọrọ ka vidiyo nwee ha na njikọ ọsọ ọsọ." },
+  "preferredFpsTip": { "message": "YouTube na-ahọrọ ọnụego okpokolo onwe ya. Uru a na-edozi naanị ọsọ HUD na-atụ anya ya (60 fps chọrọ ihe dị ka 1.5× bitrate)." },
+  "allowFallbackTip": { "message": "Ọ bụrụ na vidiyo enweghị ogo ị chọrọ, a ga-eji nke dị ala na-esote. Ọ bụrụ na agbanyụọ ya, nhọrọ YouTube ka na-anọ." },
+  "hudLink": { "message": "Njikọ" }
 }

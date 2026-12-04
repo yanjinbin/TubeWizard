@@ -27,5 +27,17 @@
   "hudHealthy": { "message": "Bộ đệm tốt" },
   "hudOk": { "message": "Bộ đệm ổn" },
   "hudLow": { "message": "Bộ đệm thấp" },
-  "hudDanger": { "message": "Bộ đệm nguy cấp" }
+  "hudDanger": { "message": "Bộ đệm nguy cấp" },
+
+  "singlePlaybackTip": { "message": "Khi một tab YouTube bắt đầu phát, các tab YouTube khác sẽ tạm dừng, nên mỗi lúc chỉ phát một video." },
+  "disablePipTip": { "message": "Ẩn nút Hình trong hình và chặn API của nó, nên video không bao giờ mở trong cửa sổ nổi." },
+  "theaterModeTip": { "message": "Mở trang xem ở chế độ rạp hát (rộng)." },
+  "bufferHudTip": { "message": "Thêm thông tin vào thanh điều khiển. Bộ đệm: số giây đã tải trước vị trí phát. Tốc độ: dữ liệu thực nhận trong 10 giây gần nhất. Màu tốc độ: mức dư của đường truyền cho chất lượng ưa thích. Di chuột lên tốc độ để xem chi tiết." },
+  "autoplayTip": { "message": "Đặt công tắc \"Tự động phát\" của YouTube khớp với công tắc này." },
+  "hideContinueWatchingTip": { "message": "Ẩn trình phát mini tiếp tục phát ở góc sau khi bạn rời trang xem." },
+  "enableAutoHdTip": { "message": "Đặt chất lượng ưa thích mỗi khi video tải." },
+  "preferredQualityTip": { "message": "Độ phân giải mục tiêu. 4K và 8K cần video có sẵn và kết nối nhanh." },
+  "preferredFpsTip": { "message": "YouTube tự chọn tốc độ khung hình. Giá trị này chỉ đặt tốc độ mà HUD mong đợi (60 fps cần khoảng 1,5× bitrate)." },
+  "allowFallbackTip": { "message": "Nếu video không có chất lượng ưa thích, dùng mức thấp hơn kế tiếp. Khi tắt, giữ lựa chọn của YouTube." },
+  "hudLink": { "message": "Đường truyền" }
 }

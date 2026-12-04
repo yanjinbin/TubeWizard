@@ -96,6 +96,34 @@ h2 {
   margin-top: 8px;
 }
 
+/* Native title tooltips are unreliable in extension popups, so draw our own.
+   Shown above the anchor: an overflow below would be clipped by the popup. */
+[data-tip] {
+  position: relative;
+  cursor: help;
+}
+
+[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: calc(100% + 6px);
+  z-index: 10;
+  width: max-content;
+  max-width: 260px;
+  padding: 6px 8px;
+  border: 1px solid #383838;
+  border-radius: 6px;
+  background: #262626;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  color: #e8e8e8;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: normal;
+  pointer-events: none;
+}
+
 .label {
   display: flex;
   flex-direction: column;

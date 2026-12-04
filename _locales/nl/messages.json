@@ -27,5 +27,17 @@
   "hudHealthy": { "message": "Buffer gezond" },
   "hudOk": { "message": "Buffer voldoende" },
   "hudLow": { "message": "Buffer laag" },
-  "hudDanger": { "message": "Buffer kritiek" }
+  "hudDanger": { "message": "Buffer kritiek" },
+
+  "singlePlaybackTip": { "message": "Als een YouTube-tabblad begint af te spelen, pauzeren de andere YouTube-tabbladen, zodat er maar één video tegelijk speelt." },
+  "disablePipTip": { "message": "Verbergt de knop voor beeld-in-beeld en blokkeert de API, zodat video's nooit in een zwevend venster openen." },
+  "theaterModeTip": { "message": "Opent kijkpagina's in de theaterweergave (breed)." },
+  "bufferHudTip": { "message": "Voegt gegevens toe aan de bedieningsbalk. Buffer: seconden geladen voorbij de afspeelpositie. Snelheid: data die echt is ontvangen in de laatste 10 s. Kleur van de snelheid: ruimte van de verbinding voor je voorkeurskwaliteit. Beweeg over de snelheid voor details." },
+  "autoplayTip": { "message": "Zet de schakelaar \"Automatisch afspelen\" van YouTube gelijk aan deze schakelaar." },
+  "hideContinueWatchingTip": { "message": "Verbergt de minispeler die in een hoek blijft spelen nadat je de kijkpagina verlaat." },
+  "enableAutoHdTip": { "message": "Stelt de voorkeurskwaliteit in telkens wanneer een video laadt." },
+  "preferredQualityTip": { "message": "Doelresolutie. 4K en 8K vereisen dat de video ze aanbiedt en een snelle verbinding." },
+  "preferredFpsTip": { "message": "YouTube kiest de framerate zelf. Deze waarde bepaalt alleen de snelheid die de HUD verwacht (60 fps vraagt ongeveer 1,5× de bitrate)." },
+  "allowFallbackTip": { "message": "Als de video de voorkeurskwaliteit niet heeft, wordt de eerstvolgende lagere gebruikt. Uit: de keuze van YouTube blijft." },
+  "hudLink": { "message": "Verbinding" }
 }

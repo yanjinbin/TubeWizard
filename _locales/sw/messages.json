@@ -27,5 +27,17 @@
   "hudHealthy": { "message": "Bafa nzuri" },
   "hudOk": { "message": "Bafa sawa" },
   "hudLow": { "message": "Bafa chini" },
-  "hudDanger": { "message": "Bafa hatari" }
+  "hudDanger": { "message": "Bafa hatari" },
+
+  "singlePlaybackTip": { "message": "Kichupo kimoja cha YouTube kikianza kucheza, vichupo vingine vya YouTube vinasitishwa, hivyo video moja tu inacheza kwa wakati mmoja." },
+  "disablePipTip": { "message": "Inaficha kitufe cha Picha-ndani-ya-Picha na kuzuia API yake, hivyo video haifunguki kamwe katika dirisha linaloelea." },
+  "theaterModeTip": { "message": "Inafungua kurasa za kutazama katika mpangilio wa sinema (mpana)." },
+  "bufferHudTip": { "message": "Inaongeza taarifa kwenye upau wa vidhibiti. Bafa: sekunde zilizopakiwa mbele ya mahali pa kucheza. Kasi: data iliyopokelewa kweli katika sekunde 10 zilizopita. Rangi ya kasi: nafasi ya muunganisho kwa ubora unaopendelea. Elekeza kipanya kwenye kasi kuona maelezo." },
+  "autoplayTip": { "message": "Inaweka swichi ya \"Kucheza kiotomatiki\" ya YouTube ilingane na swichi hii." },
+  "hideContinueWatchingTip": { "message": "Inaficha kicheza kidogo kinachoendelea kucheza pembeni baada ya kuondoka kwenye ukurasa wa kutazama." },
+  "enableAutoHdTip": { "message": "Inaweka ubora unaopendelea kila video inapopakiwa." },
+  "preferredQualityTip": { "message": "Ubora unaolengwa. 4K na 8K zinahitaji video iwe nazo na muunganisho wa kasi." },
+  "preferredFpsTip": { "message": "YouTube huchagua kasi ya fremu yenyewe. Thamani hii huweka tu kasi ambayo HUD inatarajia (fps 60 huhitaji takriban mara 1.5 ya bitrate)." },
+  "allowFallbackTip": { "message": "Video isipokuwa na ubora unaopendelea, ubora wa chini unaofuata utatumika. Ikizimwa, chaguo la YouTube linabaki." },
+  "hudLink": { "message": "Muunganisho" }
 }

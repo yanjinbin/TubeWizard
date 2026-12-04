@@ -27,5 +27,17 @@
   "hudHealthy": { "message": "Bufor zdrowy" },
   "hudOk": { "message": "Bufor OK" },
   "hudLow": { "message": "Bufor niski" },
-  "hudDanger": { "message": "Bufor krytyczny" }
+  "hudDanger": { "message": "Bufor krytyczny" },
+
+  "singlePlaybackTip": { "message": "Gdy jedna karta YouTube zaczyna odtwarzanie, pozostałe karty YouTube się zatrzymują, więc gra tylko jeden film naraz." },
+  "disablePipTip": { "message": "Ukrywa przycisk obrazu w obrazie i blokuje jego API, więc filmy nigdy nie otwierają się w pływającym oknie." },
+  "theaterModeTip": { "message": "Otwiera strony filmów w trybie kinowym (szerokim)." },
+  "bufferHudTip": { "message": "Dodaje dane do paska sterowania. Bufor: sekundy wczytane przed pozycją odtwarzania. Prędkość: dane faktycznie odebrane w ostatnich 10 s. Kolor prędkości: zapas łącza dla preferowanej jakości. Najedź na prędkość, aby zobaczyć szczegóły." },
+  "autoplayTip": { "message": "Ustawia przełącznik „Autoodtwarzanie” YouTube zgodnie z tym przełącznikiem." },
+  "hideContinueWatchingTip": { "message": "Ukrywa miniodtwarzacz, który dalej gra w rogu po opuszczeniu strony filmu." },
+  "enableAutoHdTip": { "message": "Ustawia preferowaną jakość przy każdym wczytaniu filmu." },
+  "preferredQualityTip": { "message": "Docelowa rozdzielczość. 4K i 8K wymagają, by film je oferował, oraz szybkiego łącza." },
+  "preferredFpsTip": { "message": "YouTube sam wybiera liczbę klatek. Ta wartość ustala tylko prędkość oczekiwaną przez HUD (60 kl./s wymaga ok. 1,5× przepływności)." },
+  "allowFallbackTip": { "message": "Jeśli film nie ma preferowanej jakości, użyta zostanie najbliższa niższa. Po wyłączeniu zostaje wybór YouTube." },
+  "hudLink": { "message": "Łącze" }
 }

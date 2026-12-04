@@ -27,5 +27,17 @@
   "hudHealthy": { "message": "Tampon sain" },
   "hudOk": { "message": "Tampon correct" },
   "hudLow": { "message": "Tampon faible" },
-  "hudDanger": { "message": "Tampon critique" }
+  "hudDanger": { "message": "Tampon critique" },
+
+  "singlePlaybackTip": { "message": "Quand un onglet YouTube démarre la lecture, les autres onglets YouTube se mettent en pause : une seule vidéo à la fois." },
+  "disablePipTip": { "message": "Masque le bouton Picture-in-Picture et bloque son API : les vidéos ne s'ouvrent jamais dans une fenêtre flottante." },
+  "theaterModeTip": { "message": "Ouvre les pages de vidéo en mode cinéma (large)." },
+  "bufferHudTip": { "message": "Ajoute des infos à la barre de contrôle. Tampon : secondes chargées après la position de lecture. Débit : données réellement reçues sur les 10 dernières secondes. Couleur du débit : marge de la connexion pour la qualité préférée. Survolez le débit pour plus de détails." },
+  "autoplayTip": { "message": "Aligne le bouton « Lecture automatique » de YouTube sur ce réglage." },
+  "hideContinueWatchingTip": { "message": "Masque le mini-lecteur qui continue la lecture dans un coin après avoir quitté la page de la vidéo." },
+  "enableAutoHdTip": { "message": "Applique la qualité préférée à chaque chargement de vidéo." },
+  "preferredQualityTip": { "message": "Résolution cible. La 4K et la 8K exigent que la vidéo les propose et une connexion rapide." },
+  "preferredFpsTip": { "message": "YouTube choisit lui-même la fréquence d'images. Cette valeur règle seulement le débit attendu par le HUD (60 i/s demande environ 1,5× le débit)." },
+  "allowFallbackTip": { "message": "Si la vidéo ne propose pas la qualité préférée, utilise la qualité juste en dessous. Désactivé, le choix de YouTube est conservé." },
+  "hudLink": { "message": "Connexion" }
 }

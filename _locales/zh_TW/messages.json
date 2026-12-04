@@ -29,5 +29,17 @@
   "hudLow": { "message": "緩衝偏低" },
   "hudDanger": { "message": "緩衝危險" },
   "hudLiveDelay": { "message": "直播延遲" },
-  "hudLiveDelayHint": { "message": "相對目前可播放直播邊緣的估算時間差，不包含推流鏈路延遲。" }
+  "hudLiveDelayHint": { "message": "相對目前可播放直播邊緣的估算時間差，不包含推流鏈路延遲。" },
+
+  "singlePlaybackTip": { "message": "某個 YouTube 分頁開始播放時，其他 YouTube 分頁自動暫停，同一時間只播放一部影片。" },
+  "disablePipTip": { "message": "隱藏子母畫面按鈕並攔截子母畫面 API，影片不會彈出浮動小視窗。" },
+  "theaterModeTip": { "message": "開啟觀看頁時使用劇院（寬螢幕）版面。" },
+  "bufferHudTip": { "message": "在播放器控制列顯示讀數。緩衝：播放位置之後已載入的秒數。速度：最近 10 秒實際收到的資料量。速度顏色：連線對偏好畫質的餘裕。將滑鼠移到速度上可查看詳情。" },
+  "autoplayTip": { "message": "讓 YouTube 的「自動播放下一部」開關與此開關保持一致。" },
+  "hideContinueWatchingTip": { "message": "隱藏離開觀看頁後在角落繼續播放的迷你播放器。" },
+  "enableAutoHdTip": { "message": "每次載入影片時設定為偏好畫質。" },
+  "preferredQualityTip": { "message": "目標解析度。4K 和 8K 需要影片本身提供該畫質，且網路夠快。" },
+  "preferredFpsTip": { "message": "影格速率由 YouTube 自行選擇。此值只影響 HUD 對速度的要求（60 fps 約需 1.5 倍位元率）。" },
+  "allowFallbackTip": { "message": "影片沒有偏好畫質時，使用下一檔較低畫質。關閉後保留 YouTube 自己的選擇。" },
+  "hudLink": { "message": "連線" }
 }

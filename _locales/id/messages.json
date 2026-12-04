@@ -27,5 +27,17 @@
   "hudHealthy": { "message": "Buffer sehat" },
   "hudOk": { "message": "Buffer cukup" },
   "hudLow": { "message": "Buffer rendah" },
-  "hudDanger": { "message": "Buffer kritis" }
+  "hudDanger": { "message": "Buffer kritis" },
+
+  "singlePlaybackTip": { "message": "Saat satu tab YouTube mulai memutar, tab YouTube lain dijeda, sehingga hanya satu video yang diputar." },
+  "disablePipTip": { "message": "Menyembunyikan tombol Picture-in-Picture dan memblokir API-nya, jadi video tidak pernah terbuka di jendela mengambang." },
+  "theaterModeTip": { "message": "Membuka halaman tonton dalam mode bioskop (lebar)." },
+  "bufferHudTip": { "message": "Menambahkan info di bilah kontrol pemutar. Buffer: detik yang sudah dimuat di depan posisi putar. Kecepatan: data yang benar-benar diterima dalam 10 detik terakhir. Warna kecepatan: sisa kapasitas koneksi untuk kualitas pilihan. Arahkan kursor ke kecepatan untuk detail." },
+  "autoplayTip": { "message": "Menyamakan sakelar \"Putar otomatis\" YouTube dengan sakelar ini." },
+  "hideContinueWatchingTip": { "message": "Menyembunyikan pemutar mini yang terus memutar di pojok setelah Anda meninggalkan halaman tonton." },
+  "enableAutoHdTip": { "message": "Menetapkan kualitas pilihan setiap kali video dimuat." },
+  "preferredQualityTip": { "message": "Resolusi target. 4K dan 8K butuh video yang menyediakannya dan koneksi cepat." },
+  "preferredFpsTip": { "message": "YouTube memilih frame rate sendiri. Nilai ini hanya mengatur kecepatan yang diharapkan HUD (60 fps butuh sekitar 1,5× bitrate)." },
+  "allowFallbackTip": { "message": "Jika video tidak menyediakan kualitas pilihan, gunakan satu tingkat di bawahnya. Jika mati, pilihan YouTube tetap dipakai." },
+  "hudLink": { "message": "Koneksi" }
 }

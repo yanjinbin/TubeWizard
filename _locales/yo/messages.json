@@ -27,5 +27,17 @@
   "hudHealthy": { "message": "Ifipamọ dara" },
   "hudOk": { "message": "Ifipamọ to dara" },
   "hudLow": { "message": "Ifipamọ kekere" },
-  "hudDanger": { "message": "Ifipamọ lewu" }
+  "hudDanger": { "message": "Ifipamọ lewu" },
+
+  "singlePlaybackTip": { "message": "Nígbà tí táàbù YouTube kan bá bẹ̀rẹ̀ sí ní ṣeré, àwọn táàbù YouTube mìíràn yóò dúró, kí fídíò kan ṣoṣo máa ṣeré lẹ́ẹ̀kan." },
+  "disablePipTip": { "message": "Ó fi bọ́tìnì Àwòrán-nínú-Àwòrán pamọ́ ó sì dí API rẹ̀, kí fídíò má ṣe ṣí sínú fèrèsé tó ń léfòó." },
+  "theaterModeTip": { "message": "Ó ń ṣí ojú-ìwé wíwò ní ìlànà sinimá (fífẹ̀)." },
+  "bufferHudTip": { "message": "Ó ń fi ìsọfúnni kún ọ̀pá ìdarí. Ìpamọ́: ìṣẹ́jú-àáyá tí a ti gbà sílẹ̀ ṣáájú ibi tí ó ń ṣeré. Ìyára: dátà tí a gbà ní tòótọ́ ní ìṣẹ́jú-àáyá 10 tó kọjá. Àwọ̀ ìyára: àyè ìsopọ̀ fún dídára tí o fẹ́. Gbé àsín lé ìyára fún àlàyé." },
+  "autoplayTip": { "message": "Ó ń mú ìyípadà \"Ṣíṣeré aládàáṣe\" ti YouTube bá ìyípadà yìí mu." },
+  "hideContinueWatchingTip": { "message": "Ó ń fi ẹ̀rọ orin kékeré tí ń bá a lọ ní igun pamọ́ lẹ́yìn tí o bá kúrò ní ojú-ìwé wíwò." },
+  "enableAutoHdTip": { "message": "Ó ń ṣètò dídára tí o fẹ́ nígbàkúùgbà tí fídíò bá ń gbé." },
+  "preferredQualityTip": { "message": "Ìpinnu tí a fojú sí. 4K àti 8K nílò kí fídíò ní wọn àti ìsopọ̀ tó yára." },
+  "preferredFpsTip": { "message": "YouTube ló ń yan ìwọ̀n fírémù fúnra rẹ̀. Iye yìí ń ṣètò ìyára tí HUD ń retí nìkan (60 fps nílò nǹkan bí 1.5× bitrate)." },
+  "allowFallbackTip": { "message": "Bí fídíò kò bá ní dídára tí o fẹ́, èyí tó kéré tẹ̀lé e ni a ó lò. Bí ó bá wà ní pípa, yíyàn YouTube yóò dúró." },
+  "hudLink": { "message": "Ìsopọ̀" }
 }

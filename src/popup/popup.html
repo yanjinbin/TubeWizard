@@ -42,7 +42,7 @@
 
   <section class="card">
     <div class="row">
-      <div class="label">
+      <div class="label" data-i18n-tip="singlePlaybackTip" data-tip="When a YouTube tab starts playing, other YouTube tabs pause, so only one video plays at a time.">
         <strong data-i18n="singlePlayback">Single Playback</strong>
         <span data-i18n="singlePlaybackDesc">Auto-pause background YouTube tabs</span>
       </div>
@@ -53,7 +53,7 @@
     </div>
 
     <div class="row">
-      <div class="label">
+      <div class="label" data-i18n-tip="disablePipTip" data-tip="Hides the Picture-in-Picture button and blocks the PiP API, so videos never open in a floating window.">
         <strong data-i18n="disablePip">Disable Picture-in-Picture</strong>
         <span data-i18n="disablePipDesc">Block PiP button and API</span>
       </div>
@@ -64,7 +64,7 @@
     </div>
 
     <div class="row">
-      <div class="label">
+      <div class="label" data-i18n-tip="theaterModeTip" data-tip="Opens watch pages in theater (wide) layout.">
         <strong data-i18n="theaterMode">Theater Mode</strong>
         <span data-i18n="theaterModeDesc">Default to wide player layout</span>
       </div>
@@ -75,7 +75,7 @@
     </div>
 
     <div class="row">
-      <div class="label">
+      <div class="label" data-i18n-tip="bufferHudTip" data-tip="Adds a readout to the player control bar. Buffer: seconds loaded ahead of the playhead. Speed: data actually received over the last 10 s. Speed colour: link headroom for your preferred quality. Hover the speed for details.">
         <strong data-i18n="bufferHud">Buffer + Speed HUD</strong>
         <span data-i18n="bufferHudDesc">Show buffer health, download speed & estimated live delay</span>
       </div>
@@ -86,7 +86,7 @@
     </div>
 
     <div class="row">
-      <div class="label">
+      <div class="label" data-i18n-tip="autoplayTip" data-tip="Sets YouTube's &quot;Autoplay next video&quot; toggle to match this switch.">
         <strong data-i18n="autoplay">Autoplay</strong>
         <span data-i18n="autoplayDesc">Control YouTube's autoplay-next toggle</span>
       </div>
@@ -97,7 +97,7 @@
     </div>
 
     <div class="row">
-      <div class="label">
+      <div class="label" data-i18n-tip="hideContinueWatchingTip" data-tip="Hides the miniplayer that keeps a video playing in the corner after you leave the watch page.">
         <strong data-i18n="hideContinueWatching">Hide Continue Watching</strong>
         <span data-i18n="hideContinueWatchingDesc">Remove the continue-watching popup</span>
       </div>
@@ -112,7 +112,7 @@
     <h2 data-i18n="autoQuality">Auto Quality</h2>
 
     <div class="row">
-      <div class="label">
+      <div class="label" data-i18n-tip="enableAutoHdTip" data-tip="Sets the preferred quality each time a video loads.">
         <strong data-i18n="enableAutoHd">Enable Auto HD</strong>
         <span data-i18n="enableAutoHdDesc">Set quality automatically on load</span>
       </div>
@@ -123,7 +123,7 @@
     </div>
 
     <div class="field" id="qualityOptions">
-      <label for="preferredQuality" data-i18n="preferredQuality">Preferred Quality</label>
+      <label for="preferredQuality" data-i18n="preferredQuality" data-i18n-tip="preferredQualityTip" data-tip="Target resolution. 4K and 8K need a video that offers them and a fast connection.">Preferred Quality</label>
       <select id="preferredQuality">
         <optgroup label="★ YouTube Premium">
           <option value="hd4320">8K (4320p)</option>
@@ -141,14 +141,14 @@
         </optgroup>
       </select>
 
-      <label for="preferredFps" data-i18n="preferredFps">Preferred FPS</label>
+      <label for="preferredFps" data-i18n="preferredFps" data-i18n-tip="preferredFpsTip" data-tip="YouTube picks the frame rate itself. This value only sets the speed the HUD expects (60 fps needs about 1.5× the bitrate).">Preferred FPS</label>
       <select id="preferredFps">
         <option value="60">60 fps</option>
         <option value="30">30 fps</option>
       </select>
 
       <div class="row top-gap">
-        <div class="label">
+        <div class="label" data-i18n-tip="allowFallbackTip" data-tip="If the video does not offer the preferred quality, use the next lower one. When off, YouTube's own choice stays.">
           <strong data-i18n="allowFallback">Allow Fallback</strong>
           <span data-i18n="allowFallbackDesc">Use lower quality if preferred unavailable</span>
         </div>

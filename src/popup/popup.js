@@ -71,6 +71,11 @@ async function applyI18n() {
     const msg = messages?.[key] ?? chrome.i18n.getMessage(key);
     if (msg) node.textContent = msg;
   });
+  document.querySelectorAll("[data-i18n-tip]").forEach((node) => {
+    const key = node.dataset.i18nTip;
+    const msg = messages?.[key] ?? chrome.i18n.getMessage(key);
+    if (msg) node.dataset.tip = msg;
+  });
   const sel = el("langSelect");
   if (sel) sel.value = lang;
 }
