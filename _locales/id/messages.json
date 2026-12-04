@@ -21,7 +21,7 @@
   "preferredQuality": { "message": "Kualitas pilihan" },
   "preferredFps": { "message": "FPS pilihan" },
   "allowFallback": { "message": "Izinkan fallback" },
-  "allowFallbackDesc": { "message": "Gunakan kualitas lebih rendah jika pilihan tidak tersedia" },
+  "allowFallbackDesc": { "message": "Gunakan kualitas lebih rendah bila perlu" },
 
   "hudAmple": { "message": "Buffer berlimpah" },
   "hudHealthy": { "message": "Buffer sehat" },
@@ -38,6 +38,9 @@
   "enableAutoHdTip": { "message": "Menetapkan kualitas pilihan setiap kali video dimuat." },
   "preferredQualityTip": { "message": "Resolusi target. 4K dan 8K butuh video yang menyediakannya dan koneksi cepat." },
   "preferredFpsTip": { "message": "YouTube memilih frame rate sendiri. Nilai ini hanya mengatur kecepatan yang diharapkan HUD (60 fps butuh sekitar 1,5× bitrate)." },
-  "allowFallbackTip": { "message": "Jika video tidak menyediakan kualitas pilihan, gunakan satu tingkat di bawahnya. Jika mati, pilihan YouTube tetap dipakai." },
-  "hudLink": { "message": "Koneksi" }
+  "allowFallbackTip": { "message": "Menurunkan kualitas jika video tidak menyediakan kualitas pilihan, atau jika pemutaran macet karena koneksi lambat. Jika mati, TubeWizard tidak pernah menurunkan kualitas." },
+  "hudLink": { "message": "Koneksi" },
+  "minQuality": { "message": "Kualitas terendah" },
+  "minQualityAny": { "message": "Tanpa batas" },
+  "minQualityTip": { "message": "Tidak pernah turun di bawah tingkat ini. Jika tidak ada kualitas antara tingkat ini dan kualitas pilihan, pilihan YouTube tetap dipakai." }
 }

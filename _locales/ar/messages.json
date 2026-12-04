@@ -21,7 +21,7 @@
   "preferredQuality": { "message": "الجودة المفضّلة" },
   "preferredFps": { "message": "معدل الإطارات المفضّل" },
   "allowFallback": { "message": "السماح بالتراجع" },
-  "allowFallbackDesc": { "message": "استخدام جودة أقل إذا لم تتوفر الجودة المفضّلة" },
+  "allowFallbackDesc": { "message": "استخدام جودة أقل عند الحاجة" },
 
   "hudAmple": { "message": "مخزن وفير" },
   "hudHealthy": { "message": "مخزن جيد" },
@@ -38,6 +38,9 @@
   "enableAutoHdTip": { "message": "يضبط الجودة المفضلة في كل مرة يُحمَّل فيها فيديو." },
   "preferredQualityTip": { "message": "الدقة المستهدفة. تتطلب 4K و8K أن يوفرها الفيديو واتصالًا سريعًا." },
   "preferredFpsTip": { "message": "يختار YouTube معدل الإطارات بنفسه. هذه القيمة تحدد فقط السرعة التي يتوقعها العرض (60 إطارًا تحتاج نحو 1.5× معدل البت)." },
-  "allowFallbackTip": { "message": "إذا لم يوفر الفيديو الجودة المفضلة، تُستخدم الجودة الأدنى التالية. عند الإيقاف يبقى اختيار YouTube." },
-  "hudLink": { "message": "الاتصال" }
+  "allowFallbackTip": { "message": "يخفض الجودة إذا لم يوفر الفيديو الجودة المفضلة، أو إذا توقف التشغيل بسبب اتصال بطيء. عند الإيقاف لا يخفض TubeWizard الجودة أبدًا." },
+  "hudLink": { "message": "الاتصال" },
+  "minQuality": { "message": "أدنى جودة" },
+  "minQualityAny": { "message": "بلا حد" },
+  "minQualityTip": { "message": "لا ينزل أبدًا تحت هذا المستوى. إذا لم تتوفر جودة بين هذا المستوى والجودة المفضلة، يبقى اختيار YouTube." }
 }

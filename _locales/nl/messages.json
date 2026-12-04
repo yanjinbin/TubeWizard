@@ -21,7 +21,7 @@
   "preferredQuality": { "message": "Gewenste Kwaliteit" },
   "preferredFps": { "message": "Gewenste FPS" },
   "allowFallback": { "message": "Fallback Toestaan" },
-  "allowFallbackDesc": { "message": "Lagere kwaliteit gebruiken als gewenste niet beschikbaar is" },
+  "allowFallbackDesc": { "message": "Lagere kwaliteit gebruiken indien nodig" },
 
   "hudAmple": { "message": "Buffer ruim" },
   "hudHealthy": { "message": "Buffer gezond" },
@@ -38,6 +38,9 @@
   "enableAutoHdTip": { "message": "Stelt de voorkeurskwaliteit in telkens wanneer een video laadt." },
   "preferredQualityTip": { "message": "Doelresolutie. 4K en 8K vereisen dat de video ze aanbiedt en een snelle verbinding." },
   "preferredFpsTip": { "message": "YouTube kiest de framerate zelf. Deze waarde bepaalt alleen de snelheid die de HUD verwacht (60 fps vraagt ongeveer 1,5× de bitrate)." },
-  "allowFallbackTip": { "message": "Als de video de voorkeurskwaliteit niet heeft, wordt de eerstvolgende lagere gebruikt. Uit: de keuze van YouTube blijft." },
-  "hudLink": { "message": "Verbinding" }
+  "allowFallbackTip": { "message": "Verlaagt de kwaliteit als de video de voorkeurskwaliteit niet heeft, of als het afspelen vastloopt door een trage verbinding. Uit: TubeWizard verlaagt de kwaliteit nooit." },
+  "hudLink": { "message": "Verbinding" },
+  "minQuality": { "message": "Laagste kwaliteit" },
+  "minQualityAny": { "message": "Geen limiet" },
+  "minQualityTip": { "message": "Gaat nooit onder dit niveau. Is er geen kwaliteit tussen dit niveau en de voorkeurskwaliteit, dan blijft de keuze van YouTube." }
 }

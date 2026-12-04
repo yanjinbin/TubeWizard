@@ -21,7 +21,7 @@
   "preferredQuality": { "message": "偏好画质" },
   "preferredFps": { "message": "偏好帧率" },
   "allowFallback": { "message": "允许降级" },
-  "allowFallbackDesc": { "message": "偏好画质不可用时使用较低画质" },
+  "allowFallbackDesc": { "message": "必要时使用较低画质" },
 
   "hudAmple": { "message": "缓冲充足" },
   "hudHealthy": { "message": "缓冲健康" },
@@ -40,6 +40,9 @@
   "enableAutoHdTip": { "message": "每次加载视频时设置为偏好画质。" },
   "preferredQualityTip": { "message": "目标分辨率。4K 和 8K 需要视频本身提供该画质，并且网络足够快。" },
   "preferredFpsTip": { "message": "帧率由 YouTube 自行选择。此值只影响 HUD 对速度的要求（60 fps 约需 1.5 倍码率）。" },
-  "allowFallbackTip": { "message": "视频没有偏好画质时，使用下一档较低画质。关闭后保留 YouTube 自己的选择。" },
-  "hudLink": { "message": "链路" }
+  "allowFallbackTip": { "message": "视频没有偏好画质，或网络慢导致卡住时，自动降一档。关闭后 TubeWizard 不会主动降低画质。" },
+  "hudLink": { "message": "链路" },
+  "minQuality": { "message": "最低画质" },
+  "minQualityAny": { "message": "不限" },
+  "minQualityTip": { "message": "降级不会低于这一档。偏好画质到这一档之间都没有可用画质时，保留 YouTube 自己的选择。" }
 }

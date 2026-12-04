@@ -5,6 +5,7 @@ const DEFAULT_SETTINGS = {
   preferredQuality: "hd2160",
   preferredFps: 60,
   autoQualityFallback: true,
+  minQuality: "",
   theaterMode: true,
   bufferHud: true,
   autoplay: false,

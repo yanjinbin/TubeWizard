@@ -222,12 +222,14 @@ select:focus {
   border-color: #ff0000;
 }
 
-#qualityOptions {
+#qualityOptions,
+#minQualityField {
   opacity: 1;
   transition: opacity 0.2s;
 }
 
-#qualityOptions.disabled {
+#qualityOptions.disabled,
+#minQualityField.disabled {
   opacity: 0.4;
   pointer-events: none;
 }

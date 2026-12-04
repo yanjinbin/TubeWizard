@@ -21,7 +21,7 @@
   "preferredQuality": { "message": "優先画質" },
   "preferredFps": { "message": "優先フレームレート" },
   "allowFallback": { "message": "フォールバックを許可" },
-  "allowFallbackDesc": { "message": "優先画質が無い場合は低画質を使用" },
+  "allowFallbackDesc": { "message": "必要に応じて低い画質を使用" },
 
   "hudAmple": { "message": "バッファ十分" },
   "hudHealthy": { "message": "バッファ良好" },
@@ -38,6 +38,9 @@
   "enableAutoHdTip": { "message": "動画を読み込むたびに希望画質を設定します。" },
   "preferredQualityTip": { "message": "目標の解像度。4K と 8K は動画側の対応と高速な回線が必要です。" },
   "preferredFpsTip": { "message": "フレームレートは YouTube が自動で選びます。この値は HUD が想定する速度にのみ影響します（60 fps は約 1.5 倍のビットレート）。" },
-  "allowFallbackTip": { "message": "希望画質がない動画では、次に低い画質を使います。オフの場合は YouTube の選択のままです。" },
-  "hudLink": { "message": "回線" }
+  "allowFallbackTip": { "message": "希望画質がない動画や、回線が遅くて再生が止まったときに画質を下げます。オフにすると TubeWizard は画質を下げません。" },
+  "hudLink": { "message": "回線" },
+  "minQuality": { "message": "最低画質" },
+  "minQualityAny": { "message": "制限なし" },
+  "minQualityTip": { "message": "この画質より下には下げません。希望画質からこの画質までに使える画質がなければ、YouTube の選択のままです。" }
 }

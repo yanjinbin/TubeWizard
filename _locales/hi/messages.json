@@ -21,7 +21,7 @@
   "preferredQuality": { "message": "पसंदीदा गुणवत्ता" },
   "preferredFps": { "message": "पसंदीदा FPS" },
   "allowFallback": { "message": "फॉलबैक की अनुमति दें" },
-  "allowFallbackDesc": { "message": "यदि पसंदीदा उपलब्ध न हो तो कम गुणवत्ता का उपयोग करें" },
+  "allowFallbackDesc": { "message": "ज़रूरत पड़ने पर कम क्वालिटी इस्तेमाल करें" },
 
   "hudAmple": { "message": "बफर पर्याप्त" },
   "hudHealthy": { "message": "बफर स्वस्थ" },
@@ -38,6 +38,9 @@
   "enableAutoHdTip": { "message": "हर बार वीडियो लोड होने पर पसंदीदा क्वालिटी सेट करता है।" },
   "preferredQualityTip": { "message": "लक्ष्य रिज़ॉल्यूशन। 4K और 8K के लिए वीडियो में वह क्वालिटी और तेज़ कनेक्शन चाहिए।" },
   "preferredFpsTip": { "message": "फ़्रेम रेट YouTube खुद चुनता है। यह मान सिर्फ़ HUD की अपेक्षित स्पीड तय करता है (60 fps को लगभग 1.5× बिटरेट चाहिए)।" },
-  "allowFallbackTip": { "message": "अगर वीडियो में पसंदीदा क्वालिटी नहीं है, तो अगली निचली क्वालिटी इस्तेमाल होती है। बंद होने पर YouTube की पसंद रहती है।" },
-  "hudLink": { "message": "कनेक्शन" }
+  "allowFallbackTip": { "message": "अगर वीडियो में पसंदीदा क्वालिटी नहीं है, या धीमे कनेक्शन से प्लेबैक रुक जाए, तो क्वालिटी घटाता है। बंद होने पर TubeWizard कभी क्वालिटी नहीं घटाता।" },
+  "hudLink": { "message": "कनेक्शन" },
+  "minQuality": { "message": "न्यूनतम क्वालिटी" },
+  "minQualityAny": { "message": "कोई सीमा नहीं" },
+  "minQualityTip": { "message": "इस स्तर से नीचे कभी नहीं जाता। अगर इस स्तर और पसंदीदा क्वालिटी के बीच कोई क्वालिटी नहीं है, तो YouTube की पसंद रहती है।" }
 }

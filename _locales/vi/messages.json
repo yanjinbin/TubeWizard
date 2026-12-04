@@ -21,7 +21,7 @@
   "preferredQuality": { "message": "Chất Lượng Ưu Tiên" },
   "preferredFps": { "message": "FPS Ưu Tiên" },
   "allowFallback": { "message": "Cho Phép Dự Phòng" },
-  "allowFallbackDesc": { "message": "Dùng chất lượng thấp hơn nếu chất lượng ưu tiên không có sẵn" },
+  "allowFallbackDesc": { "message": "Dùng chất lượng thấp hơn khi cần" },
 
   "hudAmple": { "message": "Bộ đệm dồi dào" },
   "hudHealthy": { "message": "Bộ đệm tốt" },
@@ -38,6 +38,9 @@
   "enableAutoHdTip": { "message": "Đặt chất lượng ưa thích mỗi khi video tải." },
   "preferredQualityTip": { "message": "Độ phân giải mục tiêu. 4K và 8K cần video có sẵn và kết nối nhanh." },
   "preferredFpsTip": { "message": "YouTube tự chọn tốc độ khung hình. Giá trị này chỉ đặt tốc độ mà HUD mong đợi (60 fps cần khoảng 1,5× bitrate)." },
-  "allowFallbackTip": { "message": "Nếu video không có chất lượng ưa thích, dùng mức thấp hơn kế tiếp. Khi tắt, giữ lựa chọn của YouTube." },
-  "hudLink": { "message": "Đường truyền" }
+  "allowFallbackTip": { "message": "Giảm chất lượng khi video không có chất lượng ưa thích, hoặc khi phát bị đứng do kết nối chậm. Khi tắt, TubeWizard không bao giờ giảm chất lượng." },
+  "hudLink": { "message": "Đường truyền" },
+  "minQuality": { "message": "Chất lượng thấp nhất" },
+  "minQualityAny": { "message": "Không giới hạn" },
+  "minQualityTip": { "message": "Không bao giờ xuống dưới mức này. Nếu không có chất lượng nào từ mức này đến mức ưa thích, giữ lựa chọn của YouTube." }
 }

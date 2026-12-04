@@ -27,7 +27,7 @@ function setup({ live = false, time = 120 } = {}) {
     video: { ...element(), currentTime: time, readyState: 2, paused: false,
       seeking: false, ended: false, duration: live ? Infinity : 600,
       buffered: ranges(), seekable: ranges([live ? 100 : 0, live ? 200 : 600]) },
-    seeks: [], qualityChanges: [],
+    seeks: [], qualityChanges: [], ranges: [],
   };
   const player = {
     querySelector: () => state.video,
@@ -35,7 +35,7 @@ function setup({ live = false, time = 120 } = {}) {
     getAvailableQualityLevels: () => ['hd2160', 'hd1080', 'medium'],
     getVideoData: () => ({ video_id: 'one', isLive: live }),
     getPlayerResponse: () => ({ videoDetails: { isLive: live } }),
-    setPlaybackQualityRange() {},
+    setPlaybackQualityRange(min, max) { state.ranges.push([min, max]); },
     setPlaybackQuality(q) { state.qualityChanges.push(q); },
     seekTo(t) { state.seeks.push(t); },
   };
@@ -473,4 +473,63 @@ test('speed just below the requirement is yellow', () => {
   const s = setup();
   const el = speedEl(s, 16, { preferredQuality: 'hd2160', preferredFps: 30 });
   assert.equal(el.style.color, '#FFD93D');
+});
+
+// ─── Fallback floor ──────────────────────────────────────────────────────────
+// setup() offers hd2160, hd1080 and medium.
+async function quality(settings, available) {
+  const s = setup();
+  if (available) s.player.getAvailableQualityLevels = () => available;
+  s.hud({ autoQuality: true, autoQualityFallback: true, ...settings });
+  await s.advance(0);
+  return s;
+}
+
+test('fallback steps down to the highest level above the floor', async () => {
+  const s = await quality({ preferredQuality: 'hd1440', minQuality: 'hd720' });
+  assert.deepEqual(s.qualityChanges, ['hd1080']);
+});
+
+test('fallback leaves YouTube alone when nothing is above the floor', async () => {
+  const s = await quality({ preferredQuality: 'hd1440', minQuality: 'hd720' }, ['hd2160', 'medium']);
+  assert.deepEqual(s.qualityChanges, []);
+});
+
+test('no limit falls back to any lower level', async () => {
+  const s = await quality({ preferredQuality: 'hd1440', minQuality: '' }, ['hd2160', 'medium']);
+  assert.deepEqual(s.qualityChanges, ['medium']);
+});
+
+test('fallback off never steps down', async () => {
+  const s = await quality({ preferredQuality: 'hd1440', autoQualityFallback: false });
+  assert.deepEqual(s.qualityChanges, []);
+});
+
+test('a floor above the preferred quality acts as no fallback', async () => {
+  const s = await quality({ preferredQuality: 'hd1440', minQuality: 'hd2160' });
+  assert.deepEqual(s.qualityChanges, []);
+});
+
+test('stall rescue keeps ABR above the floor', async () => {
+  const s = await quality({ preferredQuality: 'hd2160', minQuality: 'hd1080' });
+  await s.advance(9000);
+  assert.ok(s.seeks.length > 0);
+  assert.deepEqual(s.ranges.at(-1), ['hd1080', 'hd2160']);
+  assert.equal(s.qualityChanges.at(-1), 'hd1080');
+});
+
+test('stall rescue with the floor at the preferred level does not step down', async () => {
+  const s = await quality({ preferredQuality: 'hd2160', minQuality: 'hd2160' });
+  await s.advance(9000);
+  assert.ok(s.seeks.length > 0);
+  assert.deepEqual(s.ranges.at(-1), ['hd2160', 'hd2160']);
+  assert.ok(s.qualityChanges.every(q => q === 'hd2160'));
+});
+
+test('stall rescue with fallback off keeps the preferred pin', async () => {
+  const s = await quality({ preferredQuality: 'hd2160', autoQualityFallback: false });
+  await s.advance(9000);
+  assert.ok(s.seeks.length > 0);
+  assert.ok(s.ranges.every(([min, max]) => min === 'hd2160' && max === 'hd2160'));
+  assert.ok(s.qualityChanges.every(q => q === 'hd2160'));
 });

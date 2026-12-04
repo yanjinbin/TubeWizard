@@ -148,14 +148,28 @@
       </select>
 
       <div class="row top-gap">
-        <div class="label" data-i18n-tip="allowFallbackTip" data-tip="If the video does not offer the preferred quality, use the next lower one. When off, YouTube's own choice stays.">
+        <div class="label" data-i18n-tip="allowFallbackTip" data-tip="Steps down when the video does not offer the preferred quality, or when playback stalls on a slow connection. When off, TubeWizard never lowers the quality.">
           <strong data-i18n="allowFallback">Allow Fallback</strong>
-          <span data-i18n="allowFallbackDesc">Use lower quality if preferred unavailable</span>
+          <span data-i18n="allowFallbackDesc">Use lower quality when needed</span>
         </div>
         <label class="toggle">
           <input type="checkbox" id="autoQualityFallback" />
           <span class="slider"></span>
         </label>
+      </div>
+
+      <div class="field sub-row" id="minQualityField">
+        <label for="minQuality" data-i18n="minQuality" data-i18n-tip="minQualityTip" data-tip="Fallback never goes below this level. If nothing between it and the preferred quality is available, YouTube's own choice stays.">Lowest Quality</label>
+        <select id="minQuality">
+          <option value="" data-i18n="minQualityAny">No limit</option>
+          <option value="hd2160">4K (2160p)</option>
+          <option value="hd1440">1440p</option>
+          <option value="hd1080">1080p</option>
+          <option value="hd720">720p</option>
+          <option value="large">480p</option>
+          <option value="medium">360p</option>
+          <option value="small">240p</option>
+        </select>
       </div>
     </div>
   </section>

@@ -21,7 +21,7 @@
   "preferredQuality": { "message": "Didara ayanfẹ" },
   "preferredFps": { "message": "FPS ayanfẹ" },
   "allowFallback": { "message": "Gba iyipada laaye" },
-  "allowFallbackDesc": { "message": "Lo didara kekere ti ayanfẹ ko si" },
+  "allowFallbackDesc": { "message": "Lo dídára tó kéré nígbà tó bá yẹ" },
 
   "hudAmple": { "message": "Ifipamọ to po" },
   "hudHealthy": { "message": "Ifipamọ dara" },
@@ -38,6 +38,9 @@
   "enableAutoHdTip": { "message": "Ó ń ṣètò dídára tí o fẹ́ nígbàkúùgbà tí fídíò bá ń gbé." },
   "preferredQualityTip": { "message": "Ìpinnu tí a fojú sí. 4K àti 8K nílò kí fídíò ní wọn àti ìsopọ̀ tó yára." },
   "preferredFpsTip": { "message": "YouTube ló ń yan ìwọ̀n fírémù fúnra rẹ̀. Iye yìí ń ṣètò ìyára tí HUD ń retí nìkan (60 fps nílò nǹkan bí 1.5× bitrate)." },
-  "allowFallbackTip": { "message": "Bí fídíò kò bá ní dídára tí o fẹ́, èyí tó kéré tẹ̀lé e ni a ó lò. Bí ó bá wà ní pípa, yíyàn YouTube yóò dúró." },
-  "hudLink": { "message": "Ìsopọ̀" }
+  "allowFallbackTip": { "message": "Ó ń dín dídára kù bí fídíò kò bá ní dídára tí o fẹ́, tàbí bí ṣíṣeré bá dúró nítorí ìsopọ̀ tó lọ́ra. Bí ó bá wà ní pípa, TubeWizard kò ní dín dídára kù láé." },
+  "hudLink": { "message": "Ìsopọ̀" },
+  "minQuality": { "message": "Dídára tó kéré jù" },
+  "minQualityAny": { "message": "Kò sí ààlà" },
+  "minQualityTip": { "message": "Kò ní lọ sísàlẹ̀ ìpele yìí láé. Bí kò bá sí dídára kankan láàárín ìpele yìí àti èyí tí o fẹ́, yíyàn YouTube yóò dúró." }
 }

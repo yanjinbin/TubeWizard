@@ -21,7 +21,7 @@
   "preferredQuality": { "message": "পছন্দের গুণমান" },
   "preferredFps": { "message": "পছন্দের FPS" },
   "allowFallback": { "message": "ফলব্যাক অনুমতি দিন" },
-  "allowFallbackDesc": { "message": "পছন্দের গুণমান না পাওয়া গেলে নিম্নমানের ব্যবহার করুন" },
+  "allowFallbackDesc": { "message": "প্রয়োজনে কম মান ব্যবহার করুন" },
 
   "hudAmple": { "message": "বাফার প্রচুর" },
   "hudHealthy": { "message": "বাফার সুস্থ" },
@@ -38,6 +38,9 @@
   "enableAutoHdTip": { "message": "প্রতিবার ভিডিও লোড হলে পছন্দের মান সেট করে।" },
   "preferredQualityTip": { "message": "লক্ষ্য রেজোলিউশন। 4K ও 8K-এর জন্য ভিডিওতে সেই মান এবং দ্রুত সংযোগ দরকার।" },
   "preferredFpsTip": { "message": "ফ্রেম রেট YouTube নিজেই বেছে নেয়। এই মান শুধু HUD-এর প্রত্যাশিত গতি ঠিক করে (60 fps-এ প্রায় 1.5× বিটরেট লাগে)।" },
-  "allowFallbackTip": { "message": "ভিডিওতে পছন্দের মান না থাকলে পরের নিচের মান ব্যবহার হয়। বন্ধ থাকলে YouTube-এর পছন্দই থাকে।" },
-  "hudLink": { "message": "সংযোগ" }
+  "allowFallbackTip": { "message": "ভিডিওতে পছন্দের মান না থাকলে বা ধীর সংযোগে প্লেব্যাক আটকে গেলে মান কমায়। বন্ধ থাকলে TubeWizard কখনো মান কমায় না।" },
+  "hudLink": { "message": "সংযোগ" },
+  "minQuality": { "message": "সর্বনিম্ন মান" },
+  "minQualityAny": { "message": "সীমা নেই" },
+  "minQualityTip": { "message": "এই স্তরের নিচে কখনো নামে না। এই স্তর ও পছন্দের মানের মধ্যে কোনো মান না থাকলে YouTube-এর পছন্দই থাকে।" }
 }

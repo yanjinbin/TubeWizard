@@ -1,4 +1,4 @@
-const FIELDS = ["singlePlayback", "disablePip", "theaterMode", "bufferHud", "autoplay", "hideContinueWatching", "autoQuality", "preferredQuality", "preferredFps", "autoQualityFallback"];
+const FIELDS = ["singlePlayback", "disablePip", "theaterMode", "bufferHud", "autoplay", "hideContinueWatching", "autoQuality", "preferredQuality", "preferredFps", "autoQualityFallback", "minQuality"];
 
 const DEFAULT_SETTINGS = {
   singlePlayback: true,
@@ -7,6 +7,7 @@ const DEFAULT_SETTINGS = {
   preferredQuality: "hd2160",
   preferredFps: 60,
   autoQualityFallback: true,
+  minQuality: "",
   theaterMode: true,
   bufferHud: true,
   autoplay: false,
@@ -29,6 +30,7 @@ function loadSettings() {
       }
     }
     updateQualityOptionsVisibility(settings.autoQuality);
+    updateFallbackOptions();
   });
 }
 
@@ -45,6 +47,17 @@ function saveSettings() {
 
 function updateQualityOptionsVisibility(enabled) {
   el("qualityOptions").classList.toggle("disabled", !enabled);
+}
+
+// The floor only applies with fallback on, and cannot sit above the preferred
+// quality: those options are disabled (the content script clamps as well).
+function updateFallbackOptions() {
+  el("minQualityField").classList.toggle("disabled", !el("autoQualityFallback").checked);
+  const levels = [...el("preferredQuality").options].map((o) => o.value);
+  const pref = levels.indexOf(el("preferredQuality").value);
+  for (const opt of el("minQuality").options) {
+    opt.disabled = opt.value !== "" && levels.indexOf(opt.value) < pref;
+  }
 }
 
 
@@ -93,6 +106,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     input.addEventListener("change", () => {
       saveSettings();
       if (key === "autoQuality") updateQualityOptionsVisibility(input.checked);
+      if (key === "autoQualityFallback" || key === "preferredQuality") updateFallbackOptions();
     });
   }
 

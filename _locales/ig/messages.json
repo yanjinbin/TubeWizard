@@ -21,7 +21,7 @@
   "preferredQuality": { "message": "Àgwà a họọrọ" },
   "preferredFps": { "message": "FPS a họọrọ" },
   "allowFallback": { "message": "Kwe ka ọ laa azụ" },
-  "allowFallbackDesc": { "message": "Jiri àgwà dị ala ma ọ bụrụ na nke a họọrọ adịghị" },
+  "allowFallbackDesc": { "message": "Jiri ogo dị ala mgbe ọ dị mkpa" },
 
   "hudAmple": { "message": "Buffer dị ukwuu" },
   "hudHealthy": { "message": "Buffer dị mma" },
@@ -38,6 +38,9 @@
   "enableAutoHdTip": { "message": "Ọ na-edozi ogo ị chọrọ oge ọ bụla vidiyo bulitere." },
   "preferredQualityTip": { "message": "Mkpebi ebumnuche. 4K na 8K chọrọ ka vidiyo nwee ha na njikọ ọsọ ọsọ." },
   "preferredFpsTip": { "message": "YouTube na-ahọrọ ọnụego okpokolo onwe ya. Uru a na-edozi naanị ọsọ HUD na-atụ anya ya (60 fps chọrọ ihe dị ka 1.5× bitrate)." },
-  "allowFallbackTip": { "message": "Ọ bụrụ na vidiyo enweghị ogo ị chọrọ, a ga-eji nke dị ala na-esote. Ọ bụrụ na agbanyụọ ya, nhọrọ YouTube ka na-anọ." },
-  "hudLink": { "message": "Njikọ" }
+  "allowFallbackTip": { "message": "Ọ na-ebelata ogo ma vidiyo enweghị ogo ị chọrọ, ma ọ bụ ma ịkpọ kwụsịrị n'ihi njikọ nwayọ. Ọ bụrụ na agbanyụọ ya, TubeWizard anaghị ebelata ogo." },
+  "hudLink": { "message": "Njikọ" },
+  "minQuality": { "message": "Ogo kacha ala" },
+  "minQualityAny": { "message": "Enweghị oke" },
+  "minQualityTip": { "message": "Ọ naghị agbada n'okpuru ọkwa a. Ọ bụrụ na enweghị ogo dị n'etiti ọkwa a na nke ị chọrọ, nhọrọ YouTube ka na-anọ." }
 }

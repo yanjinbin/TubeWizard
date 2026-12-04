@@ -21,7 +21,7 @@
   "preferredQuality": { "message": "선호 화질" },
   "preferredFps": { "message": "선호 프레임레이트" },
   "allowFallback": { "message": "대체 허용" },
-  "allowFallbackDesc": { "message": "선호 화질이 없으면 낮은 화질 사용" },
+  "allowFallbackDesc": { "message": "필요할 때 낮은 화질 사용" },
 
   "hudAmple": { "message": "버퍼 충분" },
   "hudHealthy": { "message": "버퍼 양호" },
@@ -38,6 +38,9 @@
   "enableAutoHdTip": { "message": "동영상을 불러올 때마다 선호 화질로 설정합니다." },
   "preferredQualityTip": { "message": "목표 해상도입니다. 4K와 8K는 동영상이 해당 화질을 제공하고 연결이 빨라야 합니다." },
   "preferredFpsTip": { "message": "프레임 속도는 YouTube가 직접 선택합니다. 이 값은 HUD가 기대하는 속도에만 영향을 줍니다(60fps는 약 1.5배 비트레이트)." },
-  "allowFallbackTip": { "message": "선호 화질이 없으면 바로 아래 화질을 사용합니다. 끄면 YouTube의 선택을 그대로 둡니다." },
-  "hudLink": { "message": "회선" }
+  "allowFallbackTip": { "message": "선호 화질이 없거나 느린 연결로 재생이 멈추면 화질을 낮춥니다. 끄면 TubeWizard는 화질을 낮추지 않습니다." },
+  "hudLink": { "message": "회선" },
+  "minQuality": { "message": "최저 화질" },
+  "minQualityAny": { "message": "제한 없음" },
+  "minQualityTip": { "message": "이 화질 아래로는 낮추지 않습니다. 선호 화질과 이 화질 사이에 사용할 화질이 없으면 YouTube의 선택을 그대로 둡니다." }
 }

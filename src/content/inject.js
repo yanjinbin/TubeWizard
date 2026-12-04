@@ -16,6 +16,7 @@
     preferredQuality: "hd2160",
     preferredFps: 60,
     autoQualityFallback: true,
+    minQuality: "",
     theaterMode: true,
     bufferHud: true,
     autoplay: false,
@@ -104,37 +105,41 @@
     const target = pickBestQuality(available);
     if (!target) return;
 
-    if (!qualityRelaxed) {
+    const allowed = allowedLevels(available, target);
+    if (!qualityRelaxed || !allowed) {
       // Pin min = max to hold the preferred quality.
       player.setPlaybackQualityRange?.(target, target);
       player.setPlaybackQuality?.(target);
       return;
     }
 
-    // Relaxed by the stall watchdog: free the minimum so ABR can step down to
-    // keep playback alive on a weak connection. Never re-pin the preferred
-    // quality — that would undo the relaxation and re-stall the video.
-    player.setPlaybackQualityRange?.(lowestQuality(available), target);
-    if (forceStepDown) {
+    // Relaxed by the stall watchdog: lower the minimum to the floor so ABR can
+    // step down to keep playback alive on a weak connection. Never re-pin the
+    // preferred quality — that would undo the relaxation and re-stall the video.
+    player.setPlaybackQualityRange?.(allowed[allowed.length - 1], target);
+    if (forceStepDown && allowed.length > 1) {
       // Nudge the live stream one notch below the preferred level so the
       // rescue re-fetch doesn't restart at the heavy rendition.
-      const step = stepDownQuality(available, target) ?? lowestQuality(available);
-      player.setPlaybackQuality?.(step);
+      player.setPlaybackQuality?.(allowed[1]);
     }
   }
 
-  // Next-lower level below the preferred target. YouTube lists `available`
-  // high→low, so the direct successor is exactly one notch down.
-  function stepDownQuality(available, target) {
-    const idx = available.indexOf(target);
-    return idx !== -1 && idx < available.length - 1 ? available[idx + 1] : null;
+  // Index in QUALITY_ORDER of the lowest level fallback may use: the chosen
+  // floor, never above the preferred level. null when fallback is off.
+  function floorIndex() {
+    if (!settings.autoQualityFallback) return null;
+    const pref = QUALITY_ORDER.indexOf(settings.preferredQuality);
+    const floor = QUALITY_ORDER.indexOf(settings.minQuality);
+    return floor === -1 ? QUALITY_ORDER.length - 1 : Math.max(floor, pref);
   }
 
-  function lowestQuality(available) {
-    for (let i = QUALITY_ORDER.length - 1; i >= 0; i--) {
-      if (available.includes(QUALITY_ORDER[i])) return QUALITY_ORDER[i];
-    }
-    return available[available.length - 1];
+  // Available levels from `from` down to the floor, high→low; null when
+  // fallback is off.
+  function allowedLevels(available, from) {
+    const floor = floorIndex();
+    if (floor === null) return null;
+    const top = QUALITY_ORDER.indexOf(from);
+    return QUALITY_ORDER.slice(top, floor + 1).filter((q) => available.includes(q));
   }
 
   function getPlayer() {
@@ -187,13 +192,9 @@
       return settings.preferredQuality;
     }
 
-    // No exact match. Without fallback, do nothing.
-    if (!settings.autoQualityFallback) return null;
-
-    // Fallback: pick the highest available quality that is NOT above the
-    // preferred one (i.e. step down from preferred, never up).
-    const stepDown = QUALITY_ORDER.slice(preferredIdx);
-    return stepDown.find((q) => available.includes(q)) ?? null;
+    // No exact match: step down from preferred, never up and never below the
+    // floor. Without fallback, or with nothing in range, leave YouTube's choice.
+    return allowedLevels(available, settings.preferredQuality)?.[0] ?? null;
   }
 
   // ─── Theater (wide) mode ───────────────────────────────────────────────────
@@ -744,7 +745,7 @@
     recovery = { player, videoId, time: resumeTime, live, until: now + GUARD_GRACE_MS };
     stallSince = 0;
     lastBufferedEnd = -1; // the rescue clears the buffer — track it afresh
-    if (!qualityRelaxed) {
+    if (!qualityRelaxed && settings.autoQualityFallback) {
       qualityRelaxed = true;
       applyQuality(player, true);
     }

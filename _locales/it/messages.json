@@ -21,7 +21,7 @@
   "preferredQuality": { "message": "Qualità Preferita" },
   "preferredFps": { "message": "FPS Preferiti" },
   "allowFallback": { "message": "Consenti Qualità di Riserva" },
-  "allowFallbackDesc": { "message": "Usa qualità inferiore se quella preferita non è disponibile" },
+  "allowFallbackDesc": { "message": "Usa una qualità inferiore se serve" },
 
   "hudAmple": { "message": "Buffer abbondante" },
   "hudHealthy": { "message": "Buffer ottimale" },
@@ -38,6 +38,9 @@
   "enableAutoHdTip": { "message": "Imposta la qualità preferita a ogni caricamento di un video." },
   "preferredQualityTip": { "message": "Risoluzione desiderata. 4K e 8K richiedono che il video le offra e una connessione veloce." },
   "preferredFpsTip": { "message": "YouTube sceglie da sé la frequenza dei fotogrammi. Questo valore imposta solo la velocità attesa dall'HUD (60 fps richiede circa 1,5× il bitrate)." },
-  "allowFallbackTip": { "message": "Se il video non offre la qualità preferita, usa quella immediatamente inferiore. Se disattivato, resta la scelta di YouTube." },
-  "hudLink": { "message": "Connessione" }
+  "allowFallbackTip": { "message": "Abbassa la qualità se il video non offre quella preferita o se la riproduzione si blocca per una connessione lenta. Se disattivato, TubeWizard non abbassa mai la qualità." },
+  "hudLink": { "message": "Connessione" },
+  "minQuality": { "message": "Qualità minima" },
+  "minQualityAny": { "message": "Nessun limite" },
+  "minQualityTip": { "message": "Non scende mai sotto questo livello. Se non c'è alcuna qualità tra questo livello e quella preferita, resta la scelta di YouTube." }
 }

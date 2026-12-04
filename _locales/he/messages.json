@@ -21,7 +21,7 @@
   "preferredQuality": { "message": "איכות מועדפת" },
   "preferredFps": { "message": "FPS מועדף" },
   "allowFallback": { "message": "אפשר נפילה לרזולוציה נמוכה" },
-  "allowFallbackDesc": { "message": "השתמש באיכות נמוכה יותר אם המועדפת אינה זמינה" },
+  "allowFallbackDesc": { "message": "שימוש באיכות נמוכה יותר כשצריך" },
 
   "hudAmple": { "message": "מאגר מספיק" },
   "hudHealthy": { "message": "מאגר תקין" },
@@ -38,6 +38,9 @@
   "enableAutoHdTip": { "message": "מגדיר את האיכות המועדפת בכל טעינת סרטון." },
   "preferredQualityTip": { "message": "רזולוציית יעד. 4K ו-8K דורשים שהסרטון יציע אותן וחיבור מהיר." },
   "preferredFpsTip": { "message": "YouTube בוחר את קצב הפריימים בעצמו. ערך זה קובע רק את המהירות שה-HUD מצפה לה (60 פריימים דורשים בערך פי 1.5 קצב סיביות)." },
-  "allowFallbackTip": { "message": "אם הסרטון לא מציע את האיכות המועדפת, תיבחר האיכות הנמוכה הבאה. כשכבוי, נשארת הבחירה של YouTube." },
-  "hudLink": { "message": "חיבור" }
+  "allowFallbackTip": { "message": "מוריד איכות אם הסרטון לא מציע את האיכות המועדפת, או אם הניגון נתקע בחיבור איטי. כשכבוי, TubeWizard אף פעם לא מוריד איכות." },
+  "hudLink": { "message": "חיבור" },
+  "minQuality": { "message": "איכות מינימלית" },
+  "minQualityAny": { "message": "ללא הגבלה" },
+  "minQualityTip": { "message": "לעולם לא יורד מתחת לרמה הזו. אם אין איכות זמינה בין הרמה הזו לאיכות המועדפת, נשארת הבחירה של YouTube." }
 }

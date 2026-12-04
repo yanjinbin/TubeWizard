@@ -21,7 +21,7 @@
   "preferredQuality": { "message": "Preferowana Jakość" },
   "preferredFps": { "message": "Preferowane FPS" },
   "allowFallback": { "message": "Zezwól na Zastępczą Jakość" },
-  "allowFallbackDesc": { "message": "Użyj niższej jakości, jeśli preferowana jest niedostępna" },
+  "allowFallbackDesc": { "message": "W razie potrzeby użyj niższej jakości" },
 
   "hudAmple": { "message": "Bufor obfity" },
   "hudHealthy": { "message": "Bufor zdrowy" },
@@ -38,6 +38,9 @@
   "enableAutoHdTip": { "message": "Ustawia preferowaną jakość przy każdym wczytaniu filmu." },
   "preferredQualityTip": { "message": "Docelowa rozdzielczość. 4K i 8K wymagają, by film je oferował, oraz szybkiego łącza." },
   "preferredFpsTip": { "message": "YouTube sam wybiera liczbę klatek. Ta wartość ustala tylko prędkość oczekiwaną przez HUD (60 kl./s wymaga ok. 1,5× przepływności)." },
-  "allowFallbackTip": { "message": "Jeśli film nie ma preferowanej jakości, użyta zostanie najbliższa niższa. Po wyłączeniu zostaje wybór YouTube." },
-  "hudLink": { "message": "Łącze" }
+  "allowFallbackTip": { "message": "Obniża jakość, gdy film nie ma preferowanej jakości lub gdy odtwarzanie zacina się przez wolne łącze. Po wyłączeniu TubeWizard nigdy nie obniża jakości." },
+  "hudLink": { "message": "Łącze" },
+  "minQuality": { "message": "Najniższa jakość" },
+  "minQualityAny": { "message": "Bez limitu" },
+  "minQualityTip": { "message": "Nigdy nie schodzi poniżej tego poziomu. Jeśli między nim a preferowaną jakością nic nie jest dostępne, zostaje wybór YouTube." }
 }

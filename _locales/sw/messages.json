@@ -21,7 +21,7 @@
   "preferredQuality": { "message": "Ubora unaopendelewa" },
   "preferredFps": { "message": "FPS inayopendelewa" },
   "allowFallback": { "message": "Ruhusu mbadala" },
-  "allowFallbackDesc": { "message": "Tumia ubora wa chini ikiwa unaopendwa haupatikani" },
+  "allowFallbackDesc": { "message": "Tumia ubora wa chini inapohitajika" },
 
   "hudAmple": { "message": "Bafa tele" },
   "hudHealthy": { "message": "Bafa nzuri" },
@@ -38,6 +38,9 @@
   "enableAutoHdTip": { "message": "Inaweka ubora unaopendelea kila video inapopakiwa." },
   "preferredQualityTip": { "message": "Ubora unaolengwa. 4K na 8K zinahitaji video iwe nazo na muunganisho wa kasi." },
   "preferredFpsTip": { "message": "YouTube huchagua kasi ya fremu yenyewe. Thamani hii huweka tu kasi ambayo HUD inatarajia (fps 60 huhitaji takriban mara 1.5 ya bitrate)." },
-  "allowFallbackTip": { "message": "Video isipokuwa na ubora unaopendelea, ubora wa chini unaofuata utatumika. Ikizimwa, chaguo la YouTube linabaki." },
-  "hudLink": { "message": "Muunganisho" }
+  "allowFallbackTip": { "message": "Inashusha ubora video isipokuwa na ubora unaopendelea, au uchezaji ukikwama kwa muunganisho wa polepole. Ikizimwa, TubeWizard haishushi ubora kamwe." },
+  "hudLink": { "message": "Muunganisho" },
+  "minQuality": { "message": "Ubora wa chini kabisa" },
+  "minQualityAny": { "message": "Hakuna kikomo" },
+  "minQualityTip": { "message": "Haishuki chini ya kiwango hiki kamwe. Kama hakuna ubora kati ya kiwango hiki na unaopendelea, chaguo la YouTube linabaki." }
 }

@@ -21,7 +21,7 @@
   "preferredQuality": { "message": "Preferred Quality" },
   "preferredFps": { "message": "Preferred FPS" },
   "allowFallback": { "message": "Allow Fallback" },
-  "allowFallbackDesc": { "message": "Use lower quality if preferred unavailable" },
+  "allowFallbackDesc": { "message": "Use lower quality when needed" },
 
   "hudAmple": { "message": "Buffer ample" },
   "hudHealthy": { "message": "Buffer healthy" },
@@ -40,6 +40,9 @@
   "enableAutoHdTip": { "message": "Sets the preferred quality each time a video loads." },
   "preferredQualityTip": { "message": "Target resolution. 4K and 8K need a video that offers them and a fast connection." },
   "preferredFpsTip": { "message": "YouTube picks the frame rate itself. This value only sets the speed the HUD expects (60 fps needs about 1.5× the bitrate)." },
-  "allowFallbackTip": { "message": "If the video does not offer the preferred quality, use the next lower one. When off, YouTube's own choice stays." },
-  "hudLink": { "message": "Link" }
+  "allowFallbackTip": { "message": "Steps down when the video does not offer the preferred quality, or when playback stalls on a slow connection. When off, TubeWizard never lowers the quality." },
+  "hudLink": { "message": "Link" },
+  "minQuality": { "message": "Lowest Quality" },
+  "minQualityAny": { "message": "No limit" },
+  "minQualityTip": { "message": "Fallback never goes below this level. If nothing between it and the preferred quality is available, YouTube's own choice stays." }
 }
