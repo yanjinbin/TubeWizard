@@ -42,5 +42,12 @@
   "hudLink": { "message": "Conexión" },
   "minQuality": { "message": "Calidad mínima" },
   "minQualityAny": { "message": "Sin límite" },
-  "minQualityTip": { "message": "Nunca se baja de este nivel. Si no hay ninguna calidad entre este y la preferida, se mantiene la elección de YouTube." }
+  "minQualityTip": { "message": "Nunca se baja de este nivel. Si no hay ninguna calidad entre este y la preferida, se mantiene la elección de YouTube." },
+  "hudLiveDelay": { "message": "Retraso en directo" },
+  "hudLiveDelayHint": { "message": "Latencia en directo de YouTube (al retroceder o si no está disponible, muestra el desfase respecto al borde en directo)." },
+  "loopButton": { "message": "Bucle de vídeo" },
+  "loopButtonDesc": { "message": "Añadir botón de bucle al reproductor" },
+  "loopButtonTip": { "message": "Añade un botón en la barra del reproductor para repetir el vídeo actual con un clic. Se restablece al cambiar de vídeo." },
+  "hudLoopOff": { "message": "Repetir vídeo" },
+  "hudLoopOn": { "message": "Bucle: Activado" }
 }

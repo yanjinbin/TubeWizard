@@ -42,5 +42,12 @@
   "hudLink": { "message": "회선" },
   "minQuality": { "message": "최저 화질" },
   "minQualityAny": { "message": "제한 없음" },
-  "minQualityTip": { "message": "이 화질 아래로는 낮추지 않습니다. 선호 화질과 이 화질 사이에 사용할 화질이 없으면 YouTube의 선택을 그대로 둡니다." }
+  "minQualityTip": { "message": "이 화질 아래로는 낮추지 않습니다. 선호 화질과 이 화질 사이에 사용할 화질이 없으면 YouTube의 선택을 그대로 둡니다." },
+  "hudLiveDelay": { "message": "실시간 지연" },
+  "hudLiveDelayHint": { "message": "YouTube 실시간 지연 시간(되감기 중이거나 측정 불가 시 라이브 끝과의 시간차 표시)." },
+  "loopButton": { "message": "단일 영상 반복" },
+  "loopButtonDesc": { "message": "플레이어에 반복 재생 버튼 추가" },
+  "loopButtonTip": { "message": "현재 영상을 반복 재생하는 원클릭 버튼을 플레이어 제어 바에 추가합니다. 다른 영상으로 이동하면 초기화됩니다." },
+  "hudLoopOff": { "message": "영상 반복" },
+  "hudLoopOn": { "message": "반복: 켜짐" }
 }

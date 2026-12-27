@@ -42,5 +42,12 @@
   "hudLink": { "message": "Connessione" },
   "minQuality": { "message": "Qualità minima" },
   "minQualityAny": { "message": "Nessun limite" },
-  "minQualityTip": { "message": "Non scende mai sotto questo livello. Se non c'è alcuna qualità tra questo livello e quella preferita, resta la scelta di YouTube." }
+  "minQualityTip": { "message": "Non scende mai sotto questo livello. Se non c'è alcuna qualità tra questo livello e quella preferita, resta la scelta di YouTube." },
+  "hudLiveDelay": { "message": "Ritardo live" },
+  "hudLiveDelayHint": { "message": "Latenza live di YouTube (se riavvolto o non disponibile, mostra la distanza dal margine live)." },
+  "loopButton": { "message": "Ripeti video" },
+  "loopButtonDesc": { "message": "Aggiungi un pulsante di ripetizione al player" },
+  "loopButtonTip": { "message": "Aggiunge un pulsante nella barra del player per ripetere il video corrente con un clic. Si ripristina cambiando video." },
+  "hudLoopOff": { "message": "Ripeti video" },
+  "hudLoopOn": { "message": "Ripetizione: attiva" }
 }

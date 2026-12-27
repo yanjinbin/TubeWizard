@@ -6,28 +6,41 @@ const vm = require('node:vm');
 const source = readFileSync('src/content/inject.js', 'utf8');
 const ranges = (...items) => ({ length: items.length, start: i => items[i][0], end: i => items[i][1] });
 
-function setup({ live = false, time = 120 } = {}) {
+function setup({ live = false, time = 120, pathname = '/watch' } = {}) {
   let now = 20000;
   let nextId = 1;
   const timers = new Map();
   const listeners = new Map();
   const elements = new Map();
   function element() {
+    const attrs = {};
+    const elListeners = new Map();
     return {
-      style: {}, dataset: {}, children: [], isConnected: true,
-      append(...children) { this.children.push(...children); },
-      appendChild(child) { this.append(child); },
-      insertBefore(child) { this.append(child); },
-      remove() { this.isConnected = false; },
-      addEventListener() {},
+      style: {}, dataset: {}, children: [], isConnected: true, parentNode: null,
+      append(...children) { for (const c of children) { c.parentNode = this; this.children.push(c); } },
+      appendChild(child) { this.append(child); return child; },
+      insertBefore(child) { this.append(child); return child; },
+      remove() {
+        this.isConnected = false;
+        if (this.parentNode) {
+          const i = this.parentNode.children.indexOf(this);
+          if (i !== -1) this.parentNode.children.splice(i, 1);
+          this.parentNode = null;
+        }
+      },
+      setAttribute(k, v) { attrs[k] = String(v); },
+      getAttribute(k) { return attrs[k] ?? null; },
+      addEventListener(type, fn) { elListeners.set(type, [...(elListeners.get(type) || []), fn]); },
+      click() { (elListeners.get('click') || []).forEach(fn => fn({ stopPropagation() {} })); },
     };
   }
   const controls = element();
   const state = {
+    controls,
     video: { ...element(), currentTime: time, readyState: 2, paused: false,
-      seeking: false, ended: false, duration: live ? Infinity : 600,
+      seeking: false, ended: false, loop: false, duration: live ? Infinity : 600,
       buffered: ranges(), seekable: ranges([live ? 100 : 0, live ? 200 : 600]) },
-    seeks: [], qualityChanges: [], ranges: [],
+    seeks: [], plays: 0, qualityChanges: [], ranges: [],
   };
   const player = {
     querySelector: () => state.video,
@@ -38,6 +51,7 @@ function setup({ live = false, time = 120 } = {}) {
     setPlaybackQualityRange(min, max) { state.ranges.push([min, max]); },
     setPlaybackQuality(q) { state.qualityChanges.push(q); },
     seekTo(t) { state.seeks.push(t); },
+    playVideo() { state.plays++; },
   };
   state.player = player;
   const document = {
@@ -46,6 +60,7 @@ function setup({ live = false, time = 120 } = {}) {
     querySelector: sel => sel.includes('video') ? state.video : sel === '.ytp-right-controls' ? controls : null,
     querySelectorAll: () => [state.video],
     createElement: element,
+    createElementNS: (_ns, _tag) => element(),
     addEventListener(type, fn) { listeners.set(type, [...(listeners.get(type) || []), fn]); },
   };
   const windowListeners = new Map();
@@ -53,9 +68,10 @@ function setup({ live = false, time = 120 } = {}) {
     addEventListener: (type, fn) => windowListeners.set(type, fn),
     dispatchEvent() {},
   };
+  const location = { pathname };
   const addTimer = (fn, ms, repeat) => { const id = nextId++; timers.set(id, { fn, at: now + ms, ms, repeat }); return id; };
   vm.runInNewContext(source, {
-    window, document, performance: { now: () => now },
+    window, document, location, performance: { now: () => now },
     HTMLVideoElement: class {}, DOMException, CustomEvent: class {},
     MutationObserver: class { observe() {} disconnect() {} },
     PerformanceObserver: class { constructor(fn) { state.perf = fn; } observe() {} },
@@ -79,10 +95,12 @@ function setup({ live = false, time = 120 } = {}) {
   // Bytes of videoplayback that arrived just now.
   state.download = bytes => state.perf?.({ getEntries: () => [{ name: 'https://x.googlevideo.com/videoplayback', transferSize: bytes }] });
   state.emit = (type, props = {}) => (listeners.get(type) || []).forEach(fn => fn({ target: state.video, ...props }));
+  state.setSettings = (detail = {}) => windowListeners.get('yte:settings')({ detail });
   state.hud = (extra = {}) => {
-    windowListeners.get('yte:settings')({ detail: { bufferHud: true, autoQuality: false, ...extra } });
-    return controls.children.at(-1);
+    state.setSettings({ bufferHud: true, autoQuality: false, ...extra });
+    return controls.children.find(c => c.className === 'yte-hud');
   };
+  state.loopBtn = () => controls.children.find(c => c.className?.includes('yte-loop-btn'));
   return state;
 }
 
@@ -532,4 +550,183 @@ test('stall rescue with fallback off keeps the preferred pin', async () => {
   assert.ok(s.seeks.length > 0);
   assert.ok(s.ranges.every(([min, max]) => min === 'hd2160' && max === 'hd2160'));
   assert.ok(s.qualityChanges.every(q => q === 'hd2160'));
+});
+
+// ─── Live delay accuracy (Stats for nerds + getProgressState) ────────────────
+test('live HUD prefers YouTube live_latency_secs over MSE video.seekable', () => {
+  const s = setup({ live: true, time: 197 });
+  // MSE without setLiveSeekableRange: video.seekable mirrors video.buffered (only 2.5s).
+  s.video.buffered = ranges([190, 199.5]);
+  s.video.seekable = ranges([190, 199.5]);
+  s.player.getStatsForNerds = () => ({ live_latency_secs: '15.42s', live_latency_style: '' });
+  s.player.getProgressState = () => ({ seekableStart: 0, seekableEnd: 200, current: 197, isAtLiveHead: true });
+  const hud = s.hud();
+  assert.match(hud.children[2].textContent, /Live delay.*15\.4s/);
+  // Buffer reaches the live head (room = 3s, buf = 2.5s) -> still healthy green.
+  assert.equal(hud.children[0].style.color, '#9CE37D');
+});
+
+test('live HUD falls back to getProgressState DVR lag when rewound behind live head', () => {
+  const s = setup({ live: true, time: 180 });
+  // Under MSE, video.seekable only mirrors local buffer (2s ahead), NOT the live edge at 360.
+  s.video.buffered = ranges([175, 182]);
+  s.video.seekable = ranges([175, 182]);
+  // YouTube drops live_latency_secs to 0.00s when rewound in DVR.
+  s.player.getStatsForNerds = () => ({ live_latency_secs: '0.00s', live_latency_style: '' });
+  s.player.getProgressState = () => ({ seekableStart: 0, seekableEnd: 360, current: 180, isAtLiveHead: false });
+  const hud = s.hud();
+  assert.match(hud.children[2].textContent, /Live delay.*180\.0s/);
+  // 2s buffer while 180s behind live must be critical red, NOT falsely healthy green.
+  assert.equal(hud.children[0].style.color, '#ff6b6b');
+});
+
+test('live HUD ignores stale live_latency_secs while rewound behind live head', () => {
+  const s = setup({ live: true, time: 180 });
+  s.player.getStatsForNerds = () => ({ live_latency_secs: '14.00s', live_latency_style: '' });
+  s.player.getProgressState = () => ({ seekableStart: 0, seekableEnd: 300, current: 180, isAtLiveHead: false });
+  assert.match(s.hud().children[2].textContent, /Live delay.*120\.0s/);
+});
+
+test('live HUD ignores hidden live_latency_secs and falls back to getProgressState', () => {
+  const s = setup({ live: true, time: 195 });
+  s.player.getStatsForNerds = () => ({ live_latency_secs: '99.00s', live_latency_style: 'display:none' });
+  s.player.getProgressState = () => ({ seekableStart: 0, seekableEnd: 200, current: 195, isAtLiveHead: true });
+  assert.match(s.hud().children[2].textContent, /Live delay.*5\.0s/);
+});
+
+test('live stall recovery uses getProgressState DVR window over MSE buffered seekable', async () => {
+  const s = setup({ live: true, time: 180 });
+  // MSE seekable only covers a tiny buffered chunk after a stall reset,
+  // while the real DVR window from getProgressState still includes 180.
+  s.video.seekable = ranges([250, 260]);
+  s.player.getProgressState = () => ({ seekableStart: 100, seekableEnd: 300, current: 180, isAtLiveHead: false });
+  await s.advance(9000);
+  assert.equal(s.seeks[0], 180);
+});
+
+// ─── Single-video loop button ────────────────────────────────────────────────
+test('loop button toggles video.loop and updates aria-pressed', () => {
+  const s = setup();
+  s.setSettings({ bufferHud: false, autoQuality: false, loopButton: true });
+  const btn = s.loopBtn();
+  assert.ok(btn);
+  assert.equal(btn.getAttribute('aria-pressed'), 'false');
+  assert.equal(s.video.loop, false);
+
+  btn.click();
+  assert.equal(s.video.loop, true);
+  assert.equal(btn.getAttribute('aria-pressed'), 'true');
+  assert.equal(btn.getAttribute('aria-label'), 'Loop: On');
+
+  btn.click();
+  assert.equal(s.video.loop, false);
+  assert.equal(btn.getAttribute('aria-pressed'), 'false');
+  assert.equal(btn.getAttribute('aria-label'), 'Loop video');
+});
+
+test('disabling loopButton setting removes button and turns off active loop', () => {
+  const s = setup();
+  s.setSettings({ bufferHud: false, autoQuality: false, loopButton: true });
+  s.loopBtn().click();
+  assert.equal(s.video.loop, true);
+
+  s.setSettings({ bufferHud: false, autoQuality: false, loopButton: false });
+  assert.equal(s.loopBtn(), undefined);
+  assert.equal(s.video.loop, false);
+});
+
+test('loop button hides on live streams and does not enable video.loop', () => {
+  const s = setup({ live: true });
+  s.setSettings({ bufferHud: false, autoQuality: false, loopButton: true });
+  const btn = s.loopBtn();
+  assert.ok(btn);
+  assert.equal(btn.hidden, true);
+  btn.click();
+  assert.equal(s.video.loop, false);
+});
+
+test('loop resets when navigating to another video or changing video_id', async () => {
+  const s = setup();
+  s.setSettings({ bufferHud: false, autoQuality: false, loopButton: true });
+  s.loopBtn().click();
+  assert.equal(s.video.loop, true);
+
+  s.emit('yt-navigate-start');
+  assert.equal(s.video.loop, false);
+  assert.equal(s.loopBtn().getAttribute('aria-pressed'), 'false');
+
+  // Also resets when video_id changes without navigation events.
+  s.emit('yt-navigate-finish');
+  s.loopBtn().click();
+  assert.equal(s.video.loop, true);
+  s.player.getVideoData = () => ({ video_id: 'two', isLive: false });
+  await s.advance(1000);
+  assert.equal(s.video.loop, false);
+  assert.equal(s.loopBtn().getAttribute('aria-pressed'), 'false');
+});
+
+test('loop suspends during ads without losing state and resumes after the ad', async () => {
+  const s = setup();
+  let adShowing = false;
+  s.player.classList.contains = name => name === 'ad-showing' && adShowing;
+  s.player.getVideoData = () => ({ video_id: adShowing ? 'ad_id' : 'one', isLive: false });
+
+  s.setSettings({ bufferHud: false, autoQuality: false, loopButton: true });
+  s.loopBtn().click();
+  assert.equal(s.video.loop, true);
+
+  // Mid-roll ad starts with its own video_id: must NOT loop the ad.
+  adShowing = true;
+  await s.advance(1000);
+  assert.equal(s.video.loop, false);
+  assert.equal(s.loopBtn().getAttribute('aria-pressed'), 'true');
+
+  // Ad ends: loop resumes automatically on the main video.
+  adShowing = false;
+  await s.advance(1000);
+  assert.equal(s.video.loop, true);
+});
+
+test('clicking loop during a pre-roll ad arms loop for the main video without looping the ad', async () => {
+  const s = setup();
+  let adShowing = true;
+  s.player.classList.contains = name => name === 'ad-showing' && adShowing;
+  s.player.getVideoData = () => ({ video_id: adShowing ? 'ad_id' : 'one', isLive: false });
+
+  s.setSettings({ bufferHud: false, autoQuality: false, loopButton: true });
+  s.loopBtn().click();
+  assert.equal(s.video.loop, false);
+  assert.equal(s.loopBtn().getAttribute('aria-pressed'), 'true');
+
+  adShowing = false;
+  await s.advance(1000);
+  assert.equal(s.video.loop, true);
+});
+
+test('loop re-asserts video.loop after YouTube replaces the video element', async () => {
+  const s = setup();
+  s.setSettings({ bufferHud: false, autoQuality: false, loopButton: true });
+  s.loopBtn().click();
+  assert.equal(s.video.loop, true);
+
+  s.video = { ...s.video, loop: false };
+  await s.advance(1000);
+  assert.equal(s.video.loop, true);
+});
+
+test('loop safety net restarts playback if ended fires while loop is active', () => {
+  const s = setup();
+  s.setSettings({ bufferHud: false, autoQuality: false, loopButton: true });
+  s.loopBtn().click();
+  s.video.loop = false; // simulate YouTube clearing loop right before end
+  s.emit('ended');
+  assert.equal(s.video.loop, true);
+  assert.equal(s.seeks.at(-1), 0);
+  assert.equal(s.plays, 1);
+});
+
+test('loop button is not injected on YouTube Shorts pages', () => {
+  const s = setup({ pathname: '/shorts/abc123' });
+  s.setSettings({ bufferHud: false, autoQuality: false, loopButton: true });
+  assert.equal(s.loopBtn(), undefined);
 });

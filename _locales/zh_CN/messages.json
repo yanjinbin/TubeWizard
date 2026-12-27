@@ -29,7 +29,7 @@
   "hudLow": { "message": "缓冲偏低" },
   "hudDanger": { "message": "缓冲危险" },
   "hudLiveDelay": { "message": "直播延迟" },
-  "hudLiveDelayHint": { "message": "相对当前可播放直播边缘的估算时间差，不包含推流链路延迟。" },
+  "hudLiveDelayHint": { "message": "YouTube 实时直播延迟（回看或不可用时回退为距直播边缘的时间差）。" },
 
   "singlePlaybackTip": { "message": "某个 YouTube 标签开始播放时，其他 YouTube 标签自动暂停，同一时间只播放一个视频。" },
   "disablePipTip": { "message": "隐藏画中画按钮并拦截画中画 API，视频不会弹出浮动小窗。" },
@@ -44,5 +44,10 @@
   "hudLink": { "message": "链路" },
   "minQuality": { "message": "最低画质" },
   "minQualityAny": { "message": "不限" },
-  "minQualityTip": { "message": "降级不会低于这一档。偏好画质到这一档之间都没有可用画质时，保留 YouTube 自己的选择。" }
+  "minQualityTip": { "message": "降级不会低于这一档。偏好画质到这一档之间都没有可用画质时，保留 YouTube 自己的选择。" },
+  "loopButton": { "message": "单集循环" },
+  "loopButtonDesc": { "message": "在播放器控制栏添加单集循环按钮" },
+  "loopButtonTip": { "message": "在播放器控制栏添加一键单集循环按钮，循环播放当前视频，切换视频后自动重置。" },
+  "hudLoopOff": { "message": "单集循环" },
+  "hudLoopOn": { "message": "单集循环：开" }
 }

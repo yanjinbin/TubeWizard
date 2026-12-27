@@ -42,5 +42,12 @@
   "hudLink": { "message": "Łącze" },
   "minQuality": { "message": "Najniższa jakość" },
   "minQualityAny": { "message": "Bez limitu" },
-  "minQualityTip": { "message": "Nigdy nie schodzi poniżej tego poziomu. Jeśli między nim a preferowaną jakością nic nie jest dostępne, zostaje wybór YouTube." }
+  "minQualityTip": { "message": "Nigdy nie schodzi poniżej tego poziomu. Jeśli między nim a preferowaną jakością nic nie jest dostępne, zostaje wybór YouTube." },
+  "hudLiveDelay": { "message": "Opóźnienie na żywo" },
+  "hudLiveDelayHint": { "message": "Opóźnienie transmisji YouTube (po przewinięciu lub gdy niedostępne, pokazuje odstęp od krawędzi na żywo)." },
+  "loopButton": { "message": "Zapętlanie filmu" },
+  "loopButtonDesc": { "message": "Dodaj przycisk zapętlania do odtwarzacza" },
+  "loopButtonTip": { "message": "Dodaje przycisk na pasku odtwarzacza do powtarzania bieżącego filmu jednym kliknięciem. Resetuje się po zmianie filmu." },
+  "hudLoopOff": { "message": "Zapętl film" },
+  "hudLoopOn": { "message": "Pętla: wł." }
 }

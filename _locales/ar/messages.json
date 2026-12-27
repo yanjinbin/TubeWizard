@@ -42,5 +42,12 @@
   "hudLink": { "message": "الاتصال" },
   "minQuality": { "message": "أدنى جودة" },
   "minQualityAny": { "message": "بلا حد" },
-  "minQualityTip": { "message": "لا ينزل أبدًا تحت هذا المستوى. إذا لم تتوفر جودة بين هذا المستوى والجودة المفضلة، يبقى اختيار YouTube." }
+  "minQualityTip": { "message": "لا ينزل أبدًا تحت هذا المستوى. إذا لم تتوفر جودة بين هذا المستوى والجودة المفضلة، يبقى اختيار YouTube." },
+  "hudLiveDelay": { "message": "تأخير البث" },
+  "hudLiveDelayHint": { "message": "زمن تأخير البث المباشر من YouTube (عند الرجوع للخلف أو عدم التوفر، يُعرض الفارق عن حافة البث)." },
+  "loopButton": { "message": "تكرار الفيديو" },
+  "loopButtonDesc": { "message": "إضافة زر تكرار في شريط المشغّل" },
+  "loopButtonTip": { "message": "يضيف زرًا بنقرة واحدة في شريط المشغّل لتكرار الفيديو الحالي. يُعاد ضبطه تلقائيًا عند الانتقال إلى فيديو آخر." },
+  "hudLoopOff": { "message": "تكرار الفيديو" },
+  "hudLoopOn": { "message": "التكرار: مفعّل" }
 }

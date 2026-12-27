@@ -1,4 +1,4 @@
-const FIELDS = ["singlePlayback", "disablePip", "theaterMode", "bufferHud", "autoplay", "hideContinueWatching", "autoQuality", "preferredQuality", "preferredFps", "autoQualityFallback", "minQuality"];
+const FIELDS = ["singlePlayback", "disablePip", "theaterMode", "bufferHud", "autoplay", "loopButton", "hideContinueWatching", "autoQuality", "preferredQuality", "preferredFps", "autoQualityFallback", "minQuality"];
 
 const DEFAULT_SETTINGS = {
   singlePlayback: true,
@@ -11,6 +11,7 @@ const DEFAULT_SETTINGS = {
   theaterMode: true,
   bufferHud: true,
   autoplay: false,
+  loopButton: true,
   hideContinueWatching: true,
 };
 

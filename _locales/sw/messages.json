@@ -42,5 +42,12 @@
   "hudLink": { "message": "Muunganisho" },
   "minQuality": { "message": "Ubora wa chini kabisa" },
   "minQualityAny": { "message": "Hakuna kikomo" },
-  "minQualityTip": { "message": "Haishuki chini ya kiwango hiki kamwe. Kama hakuna ubora kati ya kiwango hiki na unaopendelea, chaguo la YouTube linabaki." }
+  "minQualityTip": { "message": "Haishuki chini ya kiwango hiki kamwe. Kama hakuna ubora kati ya kiwango hiki na unaopendelea, chaguo la YouTube linabaki." },
+  "hudLiveDelay": { "message": "Uchelewaji mubashara" },
+  "hudLiveDelayHint": { "message": "Uchelewaji wa matangazo ya moja kwa moja ya YouTube (ukirudisha nyuma au isipopatikana, huonyesha muda nyuma ya ukingo wa mubashara)." },
+  "loopButton": { "message": "Rudia video" },
+  "loopButtonDesc": { "message": "Ongeza kitufe cha kurudia kwenye kichezaji" },
+  "loopButtonTip": { "message": "Huongeza kitufe cha kubofya mara moja kwenye upau wa kichezaji kurudia video ya sasa. Hurejea hali ya awali ukibadilisha video." },
+  "hudLoopOff": { "message": "Rudia video" },
+  "hudLoopOn": { "message": "Kurudia: Imewashwa" }
 }

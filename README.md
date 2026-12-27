@@ -43,15 +43,19 @@ Chrome's interface language (with English as the extension fallback).
 - **Theater Mode** — Always start videos in the wide theater layout.
 - **Autoplay control** — Mirror YouTube's "autoplay next" toggle to your preference,
   applied on every page.
+- **Single-Video Loop** — Adds a one-click repeat-1 toggle button to the player
+  control bar to loop the current video (skips ads and live streams, and resets
+  automatically when switching to another video). Can be hidden from the popup.
 - **Hide Continue Watching** — Remove the continue-watching mini-player popup
   that appears in the bottom-right corner when navigating away from a video.
 - **Buffer + Speed HUD** — Optional live buffer health and download speed in the
   player control bar, with zero extra network usage. The speed is coloured by
   headroom over the bitrate your preferred quality and FPS need (capped by the
   best quality the video offers): green ≥ 2×, light green ≥ 1.5×, yellow ≥ 1×,
-  orange ≥ 0.5×, red below. Hover it to see the requirement. Live streams also show the
-  estimated time behind the available live edge (`seekable.end - currentTime`),
-  excluding broadcast delay. Missing timing data is shown as `--`.
+  orange ≥ 0.5×, red below. Hover it to see the requirement. Live streams also show
+  YouTube's live latency (falling back to distance behind the live edge from
+  `getProgressState()` when rewound or unavailable). Missing timing data is shown
+  as `--`.
 - **Stall recovery** — Preserve the playback position while retrying a stalled
   stream. When playback starves, a rewind guard keeps the last good position:
   if YouTube reloads the stream at an earlier time, the guard seeks back. The

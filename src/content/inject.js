@@ -20,6 +20,7 @@
     theaterMode: true,
     bufferHud: true,
     autoplay: false,
+    loopButton: true,
     hideContinueWatching: true,
   };
 
@@ -32,6 +33,7 @@
     scheduleQuality();      // re-apply if autoQuality just got enabled
     scheduleTheater();      // re-apply theater preference
     scheduleHud();          // toggle buffer/speed HUD
+    scheduleLoopButton();   // toggle single-video loop button
     scheduleAutoplayBlock();// sync YouTube's "autoplay next" toggle
     applyContinueWatchingStyle();
   });
@@ -163,6 +165,23 @@
     }
   }
 
+  function liveProgress(player) {
+    try {
+      const p = player?.getProgressState?.();
+      if (!p) return null;
+      const start = Number(p.seekableStart);
+      const end = Number(p.seekableEnd);
+      const current = Number(p.current);
+      if (!Number.isFinite(end) || end <= 0) return null;
+      return {
+        start: Number.isFinite(start) && start >= 0 && start < end ? start : 0,
+        end,
+        current: Number.isFinite(current) ? current : null,
+        isAtLiveHead: typeof p.isAtLiveHead === "boolean" ? p.isAtLiveHead : null,
+      };
+    } catch { return null; }
+  }
+
   function seekableRanges(video) {
     try {
       const ranges = video.seekable;
@@ -171,9 +190,15 @@
     } catch { return []; }
   }
 
-  function recoveryTime(video, time, live) {
+  function liveSeekableRanges(player, video) {
+    const p = liveProgress(player);
+    if (p && p.end > p.start) return [[p.start, p.end]];
+    return seekableRanges(video);
+  }
+
+  function recoveryTime(player, video, time, live) {
     if (!live) return time;
-    const ranges = seekableRanges(video);
+    const ranges = liveSeekableRanges(player, video);
     for (const [start, end] of ranges) {
       if (time <= end) return Math.max(start, time);
     }
@@ -264,9 +289,7 @@
   // while a request is in flight. It ignores the idle gaps between requests
   // (latency, SABR rate limiting), so it can sit well above what actually
   // arrives. Returns bits/sec or null.
-  function getYtBandwidthBps() {
-    const player = getPlayer();
-    const stats = player?.getStatsForNerds?.();
+  function getYtBandwidthBps(stats) {
     if (!stats) return null;
     // Across player versions the field has been bandwidth_kbps / bandwidthKbps,
     // value like "25261.624" (kbps) — sometimes with thousands separators/units.
@@ -274,6 +297,18 @@
     if (raw == null) return null;
     const kbps = parseFloat(String(raw).replace(/[^0-9.]/g, ""));
     return kbps > 0 ? kbps * 1000 : null;
+  }
+
+  // YouTube's "Live Latency" in Stats for nerds: real end-to-end delay behind
+  // the broadcast, sampled from wall clock minus segment ingestion time.
+  // Returns seconds or null when unavailable (YouTube reports "0.00s" before a
+  // sample arrives or while rewound behind the live head).
+  function getYtLiveLatencySec(stats) {
+    if (!stats || stats.live_latency_style === "display:none") return null;
+    const raw = stats.live_latency_secs ?? stats.liveLatencySecs ?? stats.live_latency;
+    if (raw == null) return null;
+    const sec = parseFloat(String(raw).replace(/,/g, ""));
+    return Number.isFinite(sec) && sec > 0 ? sec : null;
   }
 
   // Effective throughput: bytes that actually arrived over the last WINDOW_MS
@@ -292,7 +327,9 @@
   const HUD_FALLBACK = {
     ample: "Buffer ample", healthy: "Buffer healthy", ok: "Buffer ok",
     low: "Buffer low", danger: "Buffer critical",
-    liveDelay: "Live delay", link: "Link", liveDelayHint: "Estimated time behind the available live edge; excludes broadcast delay.",
+    liveDelay: "Live delay", link: "Link",
+    liveDelayHint: "YouTube live latency (falls back to time behind the live edge when rewound or unavailable).",
+    loopOff: "Loop video", loopOn: "Loop: On",
   };
   // room: seconds between the playhead and the live edge, null for VOD. A live
   // stream cannot buffer past the edge, so a buffer that reaches it is full
@@ -428,8 +465,7 @@
   }
 
   function removeHud() {
-    hideHudTip();
-    if (hudTip) { hudTip.remove(); hudTip = null; }
+    if (hudTipFor && hudTipFor !== loopBtn) hideHudTip();
     if (hudEl) { hudEl.remove(); hudEl = null; }
     if (hudTimer) { clearInterval(hudTimer); hudTimer = null; }
   }
@@ -455,16 +491,29 @@
     } catch { /* buffered may throw mid-seek */ }
 
     const live = isLive(player, v);
-    const ranges = live ? seekableRanges(v) : [];
-    const edge = ranges.length ? ranges[ranges.length - 1][1] : null;
-    const room = edge !== null && Number.isFinite(v.currentTime) && v.readyState >= 1
-      ? Math.max(0, edge - v.currentTime) : null;
+    const stats = player?.getStatsForNerds?.() ?? null;
+    const prog = live ? liveProgress(player) : null;
+    // Distance from playhead to YouTube's live head. Prefer getProgressState():
+    // under MSE without setLiveSeekableRange(), video.seekable only mirrors the
+    // local buffer and neither reflects the DVR window nor true distance to live.
+    let room = null;
+    if (live) {
+      if (prog && prog.current !== null) {
+        room = Math.max(0, prog.end - prog.current);
+      } else {
+        const ranges = seekableRanges(v);
+        const edge = ranges.length ? ranges[ranges.length - 1][1] : null;
+        if (edge !== null && Number.isFinite(v.currentTime) && v.readyState >= 1) {
+          room = Math.max(0, edge - v.currentTime);
+        }
+      }
+    }
 
     const d = describeBuf(buf, room);
     hudBuf.textContent = d.txt;
     hudBuf.style.color = d.color;
     const bps = getWindowBps();
-    const link = getYtBandwidthBps();
+    const link = getYtBandwidthBps(stats);
     const need = requiredSpeed(player);
     hudSpd.textContent = fmtBps(bps);
     // The number is what arrived; the colour is headroom for the preferred
@@ -475,7 +524,19 @@
     hudSpd.dataset.tip = [link && `${settings._hud?.link || HUD_FALLBACK.link} ${fmtBps(link)}`, need?.label].filter(Boolean).join(" · ");
     hudDelay.hidden = !live;
     if (live) {
-      const delay = room !== null ? `${room.toFixed(1)}s` : "--";
+      const ytLatency = getYtLiveLatencySec(stats);
+      // Prefer YouTube's live latency at the live head; when rewound in DVR
+      // (isAtLiveHead === false) YouTube drops live_latency_secs to 0 or lags,
+      // so fall back to the DVR distance behind the live head (`room`).
+      let delaySec = null;
+      if (ytLatency !== null && prog?.isAtLiveHead !== false && (room === null || ytLatency >= room - 2)) {
+        delaySec = ytLatency;
+      } else if (room !== null) {
+        delaySec = room;
+      } else if (ytLatency !== null) {
+        delaySec = ytLatency;
+      }
+      const delay = delaySec !== null ? `${delaySec.toFixed(1)}s` : "--";
       hudDelay.textContent = `${settings._hud?.liveDelay || HUD_FALLBACK.liveDelay} ≈ ${delay}`;
       hudDelay.dataset.tip = settings._hud?.liveDelayHint || HUD_FALLBACK.liveDelayHint;
     }
@@ -483,6 +544,196 @@
       if (hudTipFor.hidden) hideHudTip(); else showHudTip(hudTipFor);
     }
   }
+
+  // ─── Single-video loop button (embedded in the player control bar) ─────────
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const LOOP_ICON_PATH =
+    "M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4zm-4-2V9h-1l-2 1v1h1.5v4H13z";
+  let loopBtn = null;
+  let loopStyleInstalled = false;
+  let loopEnabled = false;
+  let loopVideoId = null;
+  let loopPausedByAd = false;
+  let loopVideoEl = null;
+
+  function installLoopStyle() {
+    if (loopStyleInstalled) return;
+    loopStyleInstalled = true;
+    const style = document.createElement("style");
+    style.id = "yte-loop-style";
+    style.textContent = [
+      ".yte-loop-btn{display:inline-flex;align-items:center;justify-content:center;vertical-align:top;color:rgba(255,255,255,.85);transition:color .15s ease;}",
+      ".yte-loop-btn:hover,.yte-loop-btn:focus-visible{color:#fff;}",
+      ".yte-loop-btn[aria-pressed='true']{color:#ff4e45;}",
+      ".yte-loop-btn[aria-pressed='true']:hover,.yte-loop-btn[aria-pressed='true']:focus-visible{color:#ff6b63;}",
+      ".yte-loop-btn svg{width:22px;height:22px;pointer-events:none;flex:none;}",
+    ].join("");
+    document.documentElement.appendChild(style);
+  }
+
+  function createLoopIcon() {
+    if (typeof document.createElementNS !== "function") return null;
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("fill", "currentColor");
+    path.setAttribute("d", LOOP_ICON_PATH);
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function isShortsPage() {
+    return typeof location !== "undefined" && /^\/shorts\b/.test(location.pathname || "");
+  }
+
+  function ensureLoopButton() {
+    if (!settings.loopButton || isShortsPage()) return false;
+    const rightControls = document.querySelector(".ytp-right-controls");
+    if (!rightControls) return false;
+    if (loopBtn && loopBtn.isConnected) return true;
+
+    installLoopStyle();
+    loopBtn = document.createElement("button");
+    loopBtn.type = "button";
+    loopBtn.className = "ytp-button yte-loop-btn";
+    loopBtn.setAttribute?.("aria-pressed", "false");
+    const icon = createLoopIcon();
+    if (icon) loopBtn.appendChild(icon);
+    loopBtn.addEventListener("click", (e) => {
+      e.stopPropagation?.();
+      toggleLoop();
+    });
+    loopBtn.addEventListener("mouseenter", () => showHudTip(loopBtn));
+    loopBtn.addEventListener("mouseleave", hideHudTip);
+    loopBtn.addEventListener("focus", () => showHudTip(loopBtn));
+    loopBtn.addEventListener("blur", hideHudTip);
+
+    // Place right after the HUD readout (if present), before YouTube's own buttons.
+    const anchor = hudEl && hudEl.parentNode === rightControls ? hudEl.nextSibling : rightControls.firstChild;
+    rightControls.insertBefore(loopBtn, anchor || null);
+    updateLoopButtonUi();
+    return true;
+  }
+
+  function removeLoopButton() {
+    if (hudTipFor === loopBtn) hideHudTip();
+    if (loopBtn) { loopBtn.remove(); loopBtn = null; }
+    resetLoop();
+  }
+
+  function resetLoop() {
+    const player = getPlayer();
+    const video = getVideo(player);
+    if (loopEnabled && video) video.loop = false;
+    loopEnabled = false;
+    loopVideoId = null;
+    loopPausedByAd = false;
+    loopVideoEl = null;
+    updateLoopButtonUi();
+  }
+
+  function isLoopActive(player, video) {
+    const ad = Boolean(player?.classList?.contains("ad-showing"));
+    const live = video ? isLive(player, video) : false;
+    return loopEnabled || (!ad && !live && Boolean(video?.loop));
+  }
+
+  function updateLoopButtonUi() {
+    if (!loopBtn) return;
+    const player = getPlayer();
+    const video = getVideo(player);
+    const active = isLoopActive(player, video);
+    const L = settings._hud || HUD_FALLBACK;
+    const label = active ? (L.loopOn || HUD_FALLBACK.loopOn) : (L.loopOff || HUD_FALLBACK.loopOff);
+    loopBtn.setAttribute?.("aria-pressed", active ? "true" : "false");
+    loopBtn.setAttribute?.("aria-label", label);
+    loopBtn.dataset.tip = label;
+    if (hudTipFor === loopBtn) showHudTip(loopBtn);
+  }
+
+  function toggleLoop() {
+    const player = getPlayer();
+    const video = getVideo(player);
+    if (!video || isLive(player, video)) return;
+    const ad = Boolean(player?.classList?.contains("ad-showing"));
+    const next = !isLoopActive(player, video);
+    loopEnabled = next;
+    loopVideoId = ad ? null : (player?.getVideoData?.()?.video_id ?? null);
+    loopVideoEl = video;
+    if (ad) {
+      loopPausedByAd = next;
+      if (!next) video.loop = false;
+    } else {
+      loopPausedByAd = false;
+      video.loop = next;
+    }
+    updateLoopButtonUi();
+  }
+
+  function syncLoop() {
+    if (!settings.loopButton || isShortsPage()) {
+      if (loopBtn || loopEnabled) removeLoopButton();
+      return;
+    }
+    const player = getPlayer();
+    const video = getVideo(player);
+    const ad = Boolean(player?.classList?.contains("ad-showing"));
+    const videoId = ad ? null : (player?.getVideoData?.()?.video_id ?? null);
+    if (loopEnabled && videoId) {
+      if (loopVideoId && videoId !== loopVideoId) resetLoop();
+      else if (!loopVideoId) loopVideoId = videoId;
+    }
+    if (!ensureLoopButton()) return;
+    if (!video || isLive(player, video)) {
+      if (loopEnabled) resetLoop();
+      loopBtn.hidden = true;
+      loopBtn.style.display = "none";
+      if (hudTipFor === loopBtn) hideHudTip();
+      return;
+    }
+    loopBtn.hidden = false;
+    loopBtn.style.display = "inline-flex";
+
+    if (loopEnabled) {
+      if (ad) {
+        if (video.loop) video.loop = false;
+        loopPausedByAd = true;
+      } else {
+        // Keep video.loop asserted across ad transitions, quality reloads, or
+        // player resets while single-video loop is active.
+        if (!video.loop) video.loop = true;
+        loopPausedByAd = false;
+        loopVideoEl = video;
+      }
+    }
+    updateLoopButtonUi();
+  }
+
+  function scheduleLoopButton() {
+    if (!settings.loopButton || isShortsPage()) { removeLoopButton(); return; }
+    syncLoop();
+    waitForPlayer().then(syncLoop);
+  }
+
+  // Safety net: if YouTube clears video.loop right before the video ends while
+  // single-video loop is enabled, restart from the beginning.
+  document.addEventListener("ended", (event) => {
+    if (!loopEnabled) return;
+    const player = getPlayer();
+    const video = getVideo(player);
+    if (!video || event.target !== video) return;
+    if (player?.classList?.contains("ad-showing") || isLive(player, video)) return;
+    video.loop = true;
+    if (typeof player?.seekTo === "function") {
+      player.seekTo(0, true);
+      player.playVideo?.();
+    } else {
+      video.currentTime = 0;
+      video.play?.().catch?.(() => {});
+    }
+  }, true);
 
   // ─── Autoplay toggle ───────────────────────────────────────────────────────
   // Mirror YouTube's native "autoplay next video" toggle to the user's setting.
@@ -618,6 +869,7 @@
   }
 
   setInterval(() => {
+    syncLoop();
     const player = getPlayer();
     const video = getVideo(player);
     if (navigating || !player) {
@@ -682,7 +934,7 @@
       } else {
         // Seeking does not block this: a stuck rewind seek must be replaced.
         // Our own seek sets currentTime to the target, so it never re-fires.
-        const target = recoveryTime(video, recovery.time, recovery.live);
+        const target = recoveryTime(player, video, recovery.time, recovery.live);
         if (target !== null && curTime !== null && curTime < target - REWIND_TOLERANCE) {
           player.seekTo?.(target, true);
           return;
@@ -738,7 +990,7 @@
     }
     if (!Number.isFinite(resumeTime) || resumeTime < 0) return;
     const live = isLive(player, video);
-    const target = recoveryTime(video, resumeTime, live);
+    const target = recoveryTime(player, video, resumeTime, live);
     if (target === null || typeof player.seekTo !== "function") return;
 
     rescuedAt = now;
@@ -757,11 +1009,13 @@
   document.addEventListener("yt-navigate-start", () => {
     navigating = true;
     cancelRecovery();
+    resetLoop();
     lastPosition = null;
   });
   document.addEventListener("yt-navigate-finish", () => {
     navigating = false;
     cancelRecovery();
+    resetLoop();
     lastPosition = null;
     rescuedAt = 0;
     lastDataAt = 0;
@@ -771,6 +1025,7 @@
     scheduleQuality();
     scheduleTheater();
     scheduleHud();
+    scheduleLoopButton();
     scheduleAutoplayBlock();
   });
 

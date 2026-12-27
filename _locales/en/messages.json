@@ -29,7 +29,7 @@
   "hudLow": { "message": "Buffer low" },
   "hudDanger": { "message": "Buffer critical" },
   "hudLiveDelay": { "message": "Live delay" },
-  "hudLiveDelayHint": { "message": "Estimated time behind the available live edge; excludes broadcast delay." },
+  "hudLiveDelayHint": { "message": "YouTube live latency (falls back to time behind the live edge when rewound or unavailable)." },
 
   "singlePlaybackTip": { "message": "When a YouTube tab starts playing, other YouTube tabs pause, so only one video plays at a time." },
   "disablePipTip": { "message": "Hides the Picture-in-Picture button and blocks the PiP API, so videos never open in a floating window." },
@@ -44,5 +44,10 @@
   "hudLink": { "message": "Link" },
   "minQuality": { "message": "Lowest Quality" },
   "minQualityAny": { "message": "No limit" },
-  "minQualityTip": { "message": "Fallback never goes below this level. If nothing between it and the preferred quality is available, YouTube's own choice stays." }
+  "minQualityTip": { "message": "Fallback never goes below this level. If nothing between it and the preferred quality is available, YouTube's own choice stays." },
+  "loopButton": { "message": "Single-Video Loop" },
+  "loopButtonDesc": { "message": "Add a loop toggle button to the player" },
+  "loopButtonTip": { "message": "Adds a one-click loop button to the player bar to repeat the current video. Resets when switching to another video." },
+  "hudLoopOff": { "message": "Loop video" },
+  "hudLoopOn": { "message": "Loop: On" }
 }

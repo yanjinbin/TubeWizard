@@ -9,6 +9,7 @@ const DEFAULT_SETTINGS = {
   theaterMode: true,
   bufferHud: true,
   autoplay: false,
+  loopButton: true,
   hideContinueWatching: true,
 };
 

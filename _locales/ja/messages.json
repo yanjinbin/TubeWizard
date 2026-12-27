@@ -42,5 +42,12 @@
   "hudLink": { "message": "回線" },
   "minQuality": { "message": "最低画質" },
   "minQualityAny": { "message": "制限なし" },
-  "minQualityTip": { "message": "この画質より下には下げません。希望画質からこの画質までに使える画質がなければ、YouTube の選択のままです。" }
+  "minQualityTip": { "message": "この画質より下には下げません。希望画質からこの画質までに使える画質がなければ、YouTube の選択のままです。" },
+  "hudLiveDelay": { "message": "ライブ遅延" },
+  "hudLiveDelayHint": { "message": "YouTube のライブ遅延（巻き戻し時や取得不可時はライブ端からの遅れを表示）。" },
+  "loopButton": { "message": "単一動画ループ" },
+  "loopButtonDesc": { "message": "プレーヤーにループ切替ボタンを追加" },
+  "loopButtonTip": { "message": "現在の動画を繰り返し再生するワンクリックのループボタンをコントロールバーに追加します。別の動画に切り替えるとリセットされます。" },
+  "hudLoopOff": { "message": "動画をループ" },
+  "hudLoopOn": { "message": "ループ：オン" }
 }

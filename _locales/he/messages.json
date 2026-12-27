@@ -42,5 +42,12 @@
   "hudLink": { "message": "חיבור" },
   "minQuality": { "message": "איכות מינימלית" },
   "minQualityAny": { "message": "ללא הגבלה" },
-  "minQualityTip": { "message": "לעולם לא יורד מתחת לרמה הזו. אם אין איכות זמינה בין הרמה הזו לאיכות המועדפת, נשארת הבחירה של YouTube." }
+  "minQualityTip": { "message": "לעולם לא יורד מתחת לרמה הזו. אם אין איכות זמינה בין הרמה הזו לאיכות המועדפת, נשארת הבחירה של YouTube." },
+  "hudLiveDelay": { "message": "השהיית שידור" },
+  "hudLiveDelayHint": { "message": "השהיית השידור החי של YouTube (בהרצה אחורה או כשלא זמין, מוצג הפער מקצה השידור החי)." },
+  "loopButton": { "message": "חזרה על סרטון" },
+  "loopButtonDesc": { "message": "הוספת כפתור חזרה לסרגל הנגן" },
+  "loopButtonTip": { "message": "מוסיף כפתור בלחיצה אחת לסרגל הנגן להפעלת הסרטון הנוכחי בלופ. מתאפס במעבר לסרטון אחר." },
+  "hudLoopOff": { "message": "הפעל בלופ" },
+  "hudLoopOn": { "message": "לופ: פעיל" }
 }

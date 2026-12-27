@@ -29,7 +29,7 @@
   "hudLow": { "message": "緩衝偏低" },
   "hudDanger": { "message": "緩衝危險" },
   "hudLiveDelay": { "message": "直播延遲" },
-  "hudLiveDelayHint": { "message": "相對目前可播放直播邊緣的估算時間差，不包含推流鏈路延遲。" },
+  "hudLiveDelayHint": { "message": "YouTube 即時直播延遲（回看或無法取得時回退為距直播邊緣的時間差）。" },
 
   "singlePlaybackTip": { "message": "某個 YouTube 分頁開始播放時，其他 YouTube 分頁自動暫停，同一時間只播放一部影片。" },
   "disablePipTip": { "message": "隱藏子母畫面按鈕並攔截子母畫面 API，影片不會彈出浮動小視窗。" },
@@ -44,5 +44,10 @@
   "hudLink": { "message": "連線" },
   "minQuality": { "message": "最低畫質" },
   "minQualityAny": { "message": "不限" },
-  "minQualityTip": { "message": "降級不會低於這一檔。偏好畫質到這一檔之間都沒有可用畫質時，保留 YouTube 自己的選擇。" }
+  "minQualityTip": { "message": "降級不會低於這一檔。偏好畫質到這一檔之間都沒有可用畫質時，保留 YouTube 自己的選擇。" },
+  "loopButton": { "message": "單集循環" },
+  "loopButtonDesc": { "message": "在播放器控制列加入單集循環按鈕" },
+  "loopButtonTip": { "message": "在播放器控制列加入一鍵單集循環按鈕，循環播放目前影片，切換影片後自動重設。" },
+  "hudLoopOff": { "message": "單集循環" },
+  "hudLoopOn": { "message": "單集循環：開" }
 }
