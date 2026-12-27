@@ -45,9 +45,10 @@
   "minQuality": { "message": "最低画质" },
   "minQualityAny": { "message": "不限" },
   "minQualityTip": { "message": "降级不会低于这一档。偏好画质到这一档之间都没有可用画质时，保留 YouTube 自己的选择。" },
-  "loopButton": { "message": "单集循环" },
-  "loopButtonDesc": { "message": "在播放器控制栏添加单集循环按钮" },
-  "loopButtonTip": { "message": "在播放器控制栏添加一键单集循环按钮，循环播放当前视频，切换视频后自动重置。" },
-  "hudLoopOff": { "message": "单集循环" },
-  "hudLoopOn": { "message": "单集循环：开" }
+  "loopButton": { "message": "循环播放" },
+  "loopButtonDesc": { "message": "在播放器添加单集与列表循环按钮" },
+  "loopButtonTip": { "message": "在播放器控制栏添加循环按钮。普通视频切换关/单集循环；播放列表内循环切换：关 → 单集循环 → 列表循环。" },
+  "hudLoopOff": { "message": "循环：关" },
+  "hudLoopOn": { "message": "单集循环：开" },
+  "hudLoopPlaylist": { "message": "列表循环：开" }
 }

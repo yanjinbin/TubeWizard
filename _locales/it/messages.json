@@ -45,9 +45,10 @@
   "minQualityTip": { "message": "Non scende mai sotto questo livello. Se non c'è alcuna qualità tra questo livello e quella preferita, resta la scelta di YouTube." },
   "hudLiveDelay": { "message": "Ritardo live" },
   "hudLiveDelayHint": { "message": "Latenza live di YouTube (se riavvolto o non disponibile, mostra la distanza dal margine live)." },
-  "loopButton": { "message": "Ripeti video" },
-  "loopButtonDesc": { "message": "Aggiungi un pulsante di ripetizione al player" },
-  "loopButtonTip": { "message": "Aggiunge un pulsante nella barra del player per ripetere il video corrente con un clic. Si ripristina cambiando video." },
-  "hudLoopOff": { "message": "Ripeti video" },
-  "hudLoopOn": { "message": "Ripetizione: attiva" }
+  "loopButton": { "message": "Pulsante ripetizione" },
+  "loopButtonDesc": { "message": "Ripetizione video singolo e playlist nel player" },
+  "loopButtonTip": { "message": "Aggiunge un pulsante di ripetizione al player. Sui video singoli alterna off/video; nelle playlist alterna off → video → playlist." },
+  "hudLoopOff": { "message": "Ripetizione: off" },
+  "hudLoopOn": { "message": "Ripeti video" },
+  "hudLoopPlaylist": { "message": "Ripeti playlist" }
 }

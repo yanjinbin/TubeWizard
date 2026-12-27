@@ -45,9 +45,10 @@
   "minQualityTip": { "message": "এই স্তরের নিচে কখনো নামে না। এই স্তর ও পছন্দের মানের মধ্যে কোনো মান না থাকলে YouTube-এর পছন্দই থাকে।" },
   "hudLiveDelay": { "message": "লাইভ বিলম্ব" },
   "hudLiveDelayHint": { "message": "YouTube লাইভ লেটেন্সি (পিছনে টানলে বা পাওয়া না গেলে লাইভ প্রান্ত থেকে সময়ের পার্থক্য দেখায়)।" },
-  "loopButton": { "message": "একক ভিডিও লুপ" },
-  "loopButtonDesc": { "message": "প্লেয়ারে লুপ বাটন যোগ করুন" },
-  "loopButtonTip": { "message": "বর্তমান ভিডিও পুনরাবৃত্তি করতে প্লেয়ার বারে এক-ক্লিক লুপ বাটন যোগ করে। অন্য ভিডিওতে গেলে রিসেট হয়ে যায়।" },
-  "hudLoopOff": { "message": "ভিডিও লুপ করুন" },
-  "hudLoopOn": { "message": "লুপ: চালু" }
+  "loopButton": { "message": "লুপ বাটন" },
+  "loopButtonDesc": { "message": "প্লেয়ারে একক ভিডিও ও প্লেলিস্ট লুপ" },
+  "loopButtonTip": { "message": "প্লেয়ার বারে লুপ বাটন যোগ করে। সাধারণ ভিডিওতে বন্ধ/লুপ; প্লেলিস্টে বন্ধ → একক ভিডিও → প্লেলিস্ট লুপ ক্রমে বদলায়।" },
+  "hudLoopOff": { "message": "লুপ: বন্ধ" },
+  "hudLoopOn": { "message": "একক ভিডিও লুপ" },
+  "hudLoopPlaylist": { "message": "প্লেলিস্ট লুপ" }
 }

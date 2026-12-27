@@ -20,7 +20,7 @@
     theaterMode: true,
     bufferHud: true,
     autoplay: false,
-    loopButton: true,
+    loopButton: false,
     hideContinueWatching: true,
   };
 
@@ -329,7 +329,7 @@
     low: "Buffer low", danger: "Buffer critical",
     liveDelay: "Live delay", link: "Link",
     liveDelayHint: "YouTube live latency (falls back to time behind the live edge when rewound or unavailable).",
-    loopOff: "Loop video", loopOn: "Loop: On",
+    loopOff: "Loop: Off", loopOn: "Single-video loop", loopPlaylist: "Playlist loop",
   };
   // room: seconds between the playhead and the live edge, null for VOD. A live
   // stream cannot buffer past the edge, so a buffer that reaches it is full
@@ -545,14 +545,18 @@
     }
   }
 
-  // ─── Single-video loop button (embedded in the player control bar) ─────────
+  // ─── Single-video & playlist loop button (embedded in the control bar) ─────
   const SVG_NS = "http://www.w3.org/2000/svg";
-  const LOOP_ICON_PATH =
+  const LOOP_ONE_PATH =
     "M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4zm-4-2V9h-1l-2 1v1h1.5v4H13z";
+  const LOOP_ALL_PATH =
+    "M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z";
   let loopBtn = null;
+  let loopIconPath = null;
   let loopStyleInstalled = false;
-  let loopEnabled = false;
+  let loopMode = "off"; // "off" | "one" | "all"
   let loopVideoId = null;
+  let loopPlaylistId = null;
   let loopPausedByAd = false;
   let loopVideoEl = null;
 
@@ -579,13 +583,26 @@
     svg.setAttribute("focusable", "false");
     const path = document.createElementNS(SVG_NS, "path");
     path.setAttribute("fill", "currentColor");
-    path.setAttribute("d", LOOP_ICON_PATH);
+    path.setAttribute("d", LOOP_ONE_PATH);
     svg.appendChild(path);
+    loopIconPath = path;
     return svg;
   }
 
   function isShortsPage() {
     return typeof location !== "undefined" && /^\/shorts\b/.test(location.pathname || "");
+  }
+
+  function getPlaylistId(player) {
+    try {
+      const id = player?.getPlaylistId?.();
+      if (id) return String(id);
+    } catch { /* player not ready */ }
+    if (typeof location !== "undefined" && location.search) {
+      const list = new URLSearchParams(location.search).get("list");
+      if (list) return list;
+    }
+    return null;
   }
 
   function ensureLoopButton() {
@@ -599,6 +616,7 @@
     loopBtn.type = "button";
     loopBtn.className = "ytp-button yte-loop-btn";
     loopBtn.setAttribute?.("aria-pressed", "false");
+    loopIconPath = null;
     const icon = createLoopIcon();
     if (icon) loopBtn.appendChild(icon);
     loopBtn.addEventListener("click", (e) => {
@@ -619,37 +637,46 @@
 
   function removeLoopButton() {
     if (hudTipFor === loopBtn) hideHudTip();
-    if (loopBtn) { loopBtn.remove(); loopBtn = null; }
+    if (loopBtn) { loopBtn.remove(); loopBtn = null; loopIconPath = null; }
     resetLoop();
   }
 
   function resetLoop() {
     const player = getPlayer();
     const video = getVideo(player);
-    if (loopEnabled && video) video.loop = false;
-    loopEnabled = false;
+    if (loopMode === "one" && video) video.loop = false;
+    if (loopMode === "all") player?.setLoop?.(false);
+    loopMode = "off";
     loopVideoId = null;
+    loopPlaylistId = null;
     loopPausedByAd = false;
     loopVideoEl = null;
     updateLoopButtonUi();
   }
 
-  function isLoopActive(player, video) {
+  function effectiveLoopMode(player, video) {
+    if (loopMode !== "off") return loopMode;
     const ad = Boolean(player?.classList?.contains("ad-showing"));
     const live = video ? isLive(player, video) : false;
-    return loopEnabled || (!ad && !live && Boolean(video?.loop));
+    if (!ad && !live && Boolean(video?.loop)) return "one";
+    return "off";
   }
 
   function updateLoopButtonUi() {
     if (!loopBtn) return;
     const player = getPlayer();
     const video = getVideo(player);
-    const active = isLoopActive(player, video);
+    const mode = effectiveLoopMode(player, video);
     const L = settings._hud || HUD_FALLBACK;
-    const label = active ? (L.loopOn || HUD_FALLBACK.loopOn) : (L.loopOff || HUD_FALLBACK.loopOff);
-    loopBtn.setAttribute?.("aria-pressed", active ? "true" : "false");
+    const label =
+      mode === "one" ? (L.loopOn || HUD_FALLBACK.loopOn) :
+      mode === "all" ? (L.loopPlaylist || HUD_FALLBACK.loopPlaylist) :
+      (L.loopOff || HUD_FALLBACK.loopOff);
+    loopBtn.setAttribute?.("aria-pressed", mode !== "off" ? "true" : "false");
     loopBtn.setAttribute?.("aria-label", label);
+    loopBtn.dataset.loopMode = mode;
     loopBtn.dataset.tip = label;
+    loopIconPath?.setAttribute?.("d", mode === "all" ? LOOP_ALL_PATH : LOOP_ONE_PATH);
     if (hudTipFor === loopBtn) showHudTip(loopBtn);
   }
 
@@ -658,36 +685,61 @@
     const video = getVideo(player);
     if (!video || isLive(player, video)) return;
     const ad = Boolean(player?.classList?.contains("ad-showing"));
-    const next = !isLoopActive(player, video);
-    loopEnabled = next;
-    loopVideoId = ad ? null : (player?.getVideoData?.()?.video_id ?? null);
+    const playlistId = getPlaylistId(player);
+    const cur = effectiveLoopMode(player, video);
+    // Single video: off <-> one. Playlist: off -> one -> all -> off.
+    const next = cur === "off" ? "one" : (cur === "one" && playlistId ? "all" : "off");
+
+    loopMode = next;
     loopVideoEl = video;
-    if (ad) {
-      loopPausedByAd = next;
-      if (!next) video.loop = false;
-    } else {
+    if (next === "one") {
+      loopVideoId = ad ? null : (player?.getVideoData?.()?.video_id ?? null);
+      loopPlaylistId = null;
+      player?.setLoop?.(false);
+      if (ad) {
+        loopPausedByAd = true;
+      } else {
+        loopPausedByAd = false;
+        video.loop = true;
+      }
+    } else if (next === "all") {
+      loopVideoId = null;
+      loopPlaylistId = playlistId;
       loopPausedByAd = false;
-      video.loop = next;
+      video.loop = false;
+      player?.setLoop?.(true);
+    } else {
+      loopVideoId = null;
+      loopPlaylistId = null;
+      loopPausedByAd = false;
+      video.loop = false;
+      player?.setLoop?.(false);
     }
     updateLoopButtonUi();
   }
 
   function syncLoop() {
     if (!settings.loopButton || isShortsPage()) {
-      if (loopBtn || loopEnabled) removeLoopButton();
+      if (loopBtn || loopMode !== "off") removeLoopButton();
       return;
     }
     const player = getPlayer();
     const video = getVideo(player);
     const ad = Boolean(player?.classList?.contains("ad-showing"));
     const videoId = ad ? null : (player?.getVideoData?.()?.video_id ?? null);
-    if (loopEnabled && videoId) {
+    const playlistId = getPlaylistId(player);
+
+    if (loopMode === "one" && videoId) {
       if (loopVideoId && videoId !== loopVideoId) resetLoop();
       else if (!loopVideoId) loopVideoId = videoId;
+    } else if (loopMode === "all") {
+      if (!playlistId || (loopPlaylistId && playlistId !== loopPlaylistId)) {
+        resetLoop();
+      }
     }
     if (!ensureLoopButton()) return;
     if (!video || isLive(player, video)) {
-      if (loopEnabled) resetLoop();
+      if (loopMode !== "off") resetLoop();
       loopBtn.hidden = true;
       loopBtn.style.display = "none";
       if (hudTipFor === loopBtn) hideHudTip();
@@ -696,7 +748,7 @@
     loopBtn.hidden = false;
     loopBtn.style.display = "inline-flex";
 
-    if (loopEnabled) {
+    if (loopMode === "one") {
       if (ad) {
         if (video.loop) video.loop = false;
         loopPausedByAd = true;
@@ -705,6 +757,12 @@
         // player resets while single-video loop is active.
         if (!video.loop) video.loop = true;
         loopPausedByAd = false;
+        loopVideoEl = video;
+      }
+    } else if (loopMode === "all") {
+      if (video.loop) video.loop = false;
+      if (loopVideoEl !== video) {
+        player?.setLoop?.(true);
         loopVideoEl = video;
       }
     }
@@ -717,21 +775,41 @@
     waitForPlayer().then(syncLoop);
   }
 
-  // Safety net: if YouTube clears video.loop right before the video ends while
-  // single-video loop is enabled, restart from the beginning.
+  function wrapPlaylistToStart(player) {
+    const list = player?.getPlaylist?.();
+    const idx = player?.getPlaylistIndex?.();
+    if (Array.isArray(list) && list.length > 0) {
+      if (idx === list.length - 1) player.playVideoAt?.(0);
+      return;
+    }
+    // Desktop Polymer watch pages often manage the playlist outside movie_player.
+    const items = document.querySelectorAll?.("ytd-playlist-panel-renderer ytd-playlist-panel-video-renderer");
+    if (!items?.length) return;
+    const last = items[items.length - 1];
+    if (last?.hasAttribute?.("selected")) {
+      items[0]?.querySelector?.("a#wc-endpoint")?.click?.();
+    }
+  }
+
+  // Safety net: restart single-video loop if YouTube cleared video.loop right
+  // before end, or wrap playlist loop back to item 0 at the end of the list.
   document.addEventListener("ended", (event) => {
-    if (!loopEnabled) return;
+    if (loopMode === "off") return;
     const player = getPlayer();
     const video = getVideo(player);
     if (!video || event.target !== video) return;
     if (player?.classList?.contains("ad-showing") || isLive(player, video)) return;
-    video.loop = true;
-    if (typeof player?.seekTo === "function") {
-      player.seekTo(0, true);
-      player.playVideo?.();
-    } else {
-      video.currentTime = 0;
-      video.play?.().catch?.(() => {});
+    if (loopMode === "one") {
+      video.loop = true;
+      if (typeof player?.seekTo === "function") {
+        player.seekTo(0, true);
+        player.playVideo?.();
+      } else {
+        video.currentTime = 0;
+        video.play?.().catch?.(() => {});
+      }
+    } else if (loopMode === "all") {
+      wrapPlaylistToStart(player);
     }
   }, true);
 
@@ -1009,13 +1087,23 @@
   document.addEventListener("yt-navigate-start", () => {
     navigating = true;
     cancelRecovery();
-    resetLoop();
+    if (loopMode === "one") resetLoop();
     lastPosition = null;
   });
   document.addEventListener("yt-navigate-finish", () => {
     navigating = false;
     cancelRecovery();
-    resetLoop();
+    if (loopMode === "one") {
+      resetLoop();
+    } else if (loopMode === "all") {
+      const player = getPlayer();
+      const pid = getPlaylistId(player);
+      if (!pid || pid !== loopPlaylistId) {
+        resetLoop();
+      } else {
+        loopVideoEl = null; // re-assert player.setLoop(true) on next sync
+      }
+    }
     lastPosition = null;
     rescuedAt = 0;
     lastDataAt = 0;

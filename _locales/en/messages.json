@@ -45,9 +45,10 @@
   "minQuality": { "message": "Lowest Quality" },
   "minQualityAny": { "message": "No limit" },
   "minQualityTip": { "message": "Fallback never goes below this level. If nothing between it and the preferred quality is available, YouTube's own choice stays." },
-  "loopButton": { "message": "Single-Video Loop" },
-  "loopButtonDesc": { "message": "Add a loop toggle button to the player" },
-  "loopButtonTip": { "message": "Adds a one-click loop button to the player bar to repeat the current video. Resets when switching to another video." },
-  "hudLoopOff": { "message": "Loop video" },
-  "hudLoopOn": { "message": "Loop: On" }
+  "loopButton": { "message": "Loop Button" },
+  "loopButtonDesc": { "message": "Single-video & playlist loop in player" },
+  "loopButtonTip": { "message": "Adds a loop button to the player bar. Single videos toggle off/loop; playlists cycle off → single-video loop → playlist loop." },
+  "hudLoopOff": { "message": "Loop: Off" },
+  "hudLoopOn": { "message": "Single-video loop" },
+  "hudLoopPlaylist": { "message": "Playlist loop" }
 }

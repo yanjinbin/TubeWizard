@@ -45,9 +45,10 @@
   "minQualityTip": { "message": "この画質より下には下げません。希望画質からこの画質までに使える画質がなければ、YouTube の選択のままです。" },
   "hudLiveDelay": { "message": "ライブ遅延" },
   "hudLiveDelayHint": { "message": "YouTube のライブ遅延（巻き戻し時や取得不可時はライブ端からの遅れを表示）。" },
-  "loopButton": { "message": "単一動画ループ" },
-  "loopButtonDesc": { "message": "プレーヤーにループ切替ボタンを追加" },
-  "loopButtonTip": { "message": "現在の動画を繰り返し再生するワンクリックのループボタンをコントロールバーに追加します。別の動画に切り替えるとリセットされます。" },
-  "hudLoopOff": { "message": "動画をループ" },
-  "hudLoopOn": { "message": "ループ：オン" }
+  "loopButton": { "message": "ループ再生" },
+  "loopButtonDesc": { "message": "プレーヤーに単一動画・リストループボタンを追加" },
+  "loopButtonTip": { "message": "プレーヤーにループボタンを追加します。通常動画はオフ/単一ループ切替、再生リスト内はオフ → 単一ループ → リストループの順に切り替わります。" },
+  "hudLoopOff": { "message": "ループ：オフ" },
+  "hudLoopOn": { "message": "単一動画ループ" },
+  "hudLoopPlaylist": { "message": "リストループ" }
 }

@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const source = readFileSync('src/content/inject.js', 'utf8');
 const ranges = (...items) => ({ length: items.length, start: i => items[i][0], end: i => items[i][1] });
 
-function setup({ live = false, time = 120, pathname = '/watch' } = {}) {
+function setup({ live = false, time = 120, pathname = '/watch', search = '', playlistItems = null } = {}) {
   let now = 20000;
   let nextId = 1;
   const timers = new Map();
@@ -30,6 +30,7 @@ function setup({ live = false, time = 120, pathname = '/watch' } = {}) {
       },
       setAttribute(k, v) { attrs[k] = String(v); },
       getAttribute(k) { return attrs[k] ?? null; },
+      hasAttribute(k) { return Object.prototype.hasOwnProperty.call(attrs, k); },
       addEventListener(type, fn) { elListeners.set(type, [...(elListeners.get(type) || []), fn]); },
       click() { (elListeners.get('click') || []).forEach(fn => fn({ stopPropagation() {} })); },
     };
@@ -40,7 +41,7 @@ function setup({ live = false, time = 120, pathname = '/watch' } = {}) {
     video: { ...element(), currentTime: time, readyState: 2, paused: false,
       seeking: false, ended: false, loop: false, duration: live ? Infinity : 600,
       buffered: ranges(), seekable: ranges([live ? 100 : 0, live ? 200 : 600]) },
-    seeks: [], plays: 0, qualityChanges: [], ranges: [],
+    seeks: [], plays: 0, qualityChanges: [], ranges: [], playlistLoops: [], playedAt: [],
   };
   const player = {
     querySelector: () => state.video,
@@ -52,26 +53,30 @@ function setup({ live = false, time = 120, pathname = '/watch' } = {}) {
     setPlaybackQuality(q) { state.qualityChanges.push(q); },
     seekTo(t) { state.seeks.push(t); },
     playVideo() { state.plays++; },
+    setLoop(v) { state.playlistLoops.push(Boolean(v)); },
+    playVideoAt(i) { state.playedAt.push(i); },
   };
   state.player = player;
   const document = {
     documentElement: element(),
     getElementById: id => id === 'movie_player' ? player : elements.get(id),
     querySelector: sel => sel.includes('video') ? state.video : sel === '.ytp-right-controls' ? controls : null,
-    querySelectorAll: () => [state.video],
+    querySelectorAll: sel => sel.includes('ytd-playlist-panel-video-renderer') ? (state.playlistItems || []) : [state.video],
     createElement: element,
     createElementNS: (_ns, _tag) => element(),
     addEventListener(type, fn) { listeners.set(type, [...(listeners.get(type) || []), fn]); },
   };
+  state.playlistItems = playlistItems;
   const windowListeners = new Map();
   const window = {
     addEventListener: (type, fn) => windowListeners.set(type, fn),
     dispatchEvent() {},
   };
-  const location = { pathname };
+  const location = { pathname, search };
+  state.location = location;
   const addTimer = (fn, ms, repeat) => { const id = nextId++; timers.set(id, { fn, at: now + ms, ms, repeat }); return id; };
   vm.runInNewContext(source, {
-    window, document, location, performance: { now: () => now },
+    window, document, location, URLSearchParams, performance: { now: () => now },
     HTMLVideoElement: class {}, DOMException, CustomEvent: class {},
     MutationObserver: class { observe() {} disconnect() {} },
     PerformanceObserver: class { constructor(fn) { state.perf = fn; } observe() {} },
@@ -604,7 +609,13 @@ test('live stall recovery uses getProgressState DVR window over MSE buffered see
   assert.equal(s.seeks[0], 180);
 });
 
-// ─── Single-video loop button ────────────────────────────────────────────────
+// ─── Single-video & playlist loop button ─────────────────────────────────────
+test('loop button is disabled by default until enabled in settings', async () => {
+  const s = setup();
+  await s.advance(2000);
+  assert.equal(s.loopBtn(), undefined);
+});
+
 test('loop button toggles video.loop and updates aria-pressed', () => {
   const s = setup();
   s.setSettings({ bufferHud: false, autoQuality: false, loopButton: true });
@@ -616,12 +627,14 @@ test('loop button toggles video.loop and updates aria-pressed', () => {
   btn.click();
   assert.equal(s.video.loop, true);
   assert.equal(btn.getAttribute('aria-pressed'), 'true');
-  assert.equal(btn.getAttribute('aria-label'), 'Loop: On');
+  assert.equal(btn.getAttribute('aria-label'), 'Single-video loop');
+  assert.equal(btn.dataset.loopMode, 'one');
 
   btn.click();
   assert.equal(s.video.loop, false);
   assert.equal(btn.getAttribute('aria-pressed'), 'false');
-  assert.equal(btn.getAttribute('aria-label'), 'Loop video');
+  assert.equal(btn.getAttribute('aria-label'), 'Loop: Off');
+  assert.equal(btn.dataset.loopMode, 'off');
 });
 
 test('disabling loopButton setting removes button and turns off active loop', () => {
@@ -729,4 +742,114 @@ test('loop button is not injected on YouTube Shorts pages', () => {
   const s = setup({ pathname: '/shorts/abc123' });
   s.setSettings({ bufferHud: false, autoQuality: false, loopButton: true });
   assert.equal(s.loopBtn(), undefined);
+});
+
+test('playlist loop button cycles off -> single-video -> playlist -> off', () => {
+  const s = setup({ search: '?v=one&list=PL123' });
+  s.player.getPlaylistId = () => 'PL123';
+  s.setSettings({ bufferHud: false, autoQuality: false, loopButton: true });
+  const btn = s.loopBtn();
+  const iconPath = btn.children[0].children[0];
+  const onePath = iconPath.getAttribute('d');
+
+  // 1st click: single-video loop
+  btn.click();
+  assert.equal(btn.dataset.loopMode, 'one');
+  assert.equal(s.video.loop, true);
+  assert.equal(s.playlistLoops.at(-1), false);
+  assert.equal(btn.getAttribute('aria-label'), 'Single-video loop');
+
+  // 2nd click: playlist loop
+  btn.click();
+  assert.equal(btn.dataset.loopMode, 'all');
+  assert.equal(s.video.loop, false);
+  assert.equal(s.playlistLoops.at(-1), true);
+  assert.equal(btn.getAttribute('aria-pressed'), 'true');
+  assert.equal(btn.getAttribute('aria-label'), 'Playlist loop');
+  assert.notEqual(iconPath.getAttribute('d'), onePath);
+
+  // 3rd click: off
+  btn.click();
+  assert.equal(btn.dataset.loopMode, 'off');
+  assert.equal(s.video.loop, false);
+  assert.equal(s.playlistLoops.at(-1), false);
+  assert.equal(btn.getAttribute('aria-pressed'), 'false');
+  assert.equal(iconPath.getAttribute('d'), onePath);
+});
+
+test('playlist loop persists within the same playlist and resets on leaving', () => {
+  let pid = 'PL123';
+  const s = setup({ search: '?v=one&list=PL123' });
+  s.player.getPlaylistId = () => pid;
+  s.setSettings({ bufferHud: false, autoQuality: false, loopButton: true });
+  const btn = s.loopBtn();
+  btn.click(); // one
+  btn.click(); // all
+  assert.equal(btn.dataset.loopMode, 'all');
+
+  // Navigate to next video in the same playlist -> stays in playlist loop.
+  s.emit('yt-navigate-start');
+  s.location.search = '?v=two&list=PL123';
+  s.player.getVideoData = () => ({ video_id: 'two', isLive: false });
+  s.emit('yt-navigate-finish');
+  assert.equal(btn.dataset.loopMode, 'all');
+  assert.equal(s.playlistLoops.at(-1), true);
+
+  // Leave playlist -> resets to off.
+  s.emit('yt-navigate-start');
+  pid = null;
+  s.location.search = '?v=three';
+  s.player.getVideoData = () => ({ video_id: 'three', isLive: false });
+  s.emit('yt-navigate-finish');
+  assert.equal(btn.dataset.loopMode, 'off');
+  assert.equal(s.playlistLoops.at(-1), false);
+});
+
+test('playlist loop wraps back to first item on ended at the last video', () => {
+  const s = setup({ search: '?v=two&list=PL123' });
+  s.player.getPlaylistId = () => 'PL123';
+  s.player.getPlaylist = () => ['one', 'two'];
+  let idx = 0;
+  s.player.getPlaylistIndex = () => idx;
+  s.setSettings({ bufferHud: false, autoQuality: false, loopButton: true });
+  const btn = s.loopBtn();
+  btn.click(); // one
+  btn.click(); // all
+
+  // Not at the last item -> let YouTube advance normally.
+  s.emit('ended');
+  assert.deepEqual(s.playedAt, []);
+
+  // At the last item -> wrap back to index 0.
+  idx = 1;
+  s.emit('ended');
+  assert.deepEqual(s.playedAt, [0]);
+});
+
+test('playlist loop falls back to clicking first Polymer panel item at end', () => {
+  let clicked = 0;
+  const firstItem = { hasAttribute: () => false, querySelector: () => ({ click: () => { clicked++; } }) };
+  const lastItem = { hasAttribute: a => a === 'selected', querySelector: () => ({ click() {} }) };
+  const s = setup({ search: '?v=two&list=PL123', playlistItems: [firstItem, lastItem] });
+  s.setSettings({ bufferHud: false, autoQuality: false, loopButton: true });
+  const btn = s.loopBtn();
+  btn.click(); // one
+  btn.click(); // all
+
+  s.emit('ended');
+  assert.equal(clicked, 1);
+});
+
+test('disabling loopButton while in playlist loop resets player.setLoop(false)', () => {
+  const s = setup({ search: '?v=one&list=PL123' });
+  s.player.getPlaylistId = () => 'PL123';
+  s.setSettings({ bufferHud: false, autoQuality: false, loopButton: true });
+  const btn = s.loopBtn();
+  btn.click(); // one
+  btn.click(); // all
+  assert.equal(s.playlistLoops.at(-1), true);
+
+  s.setSettings({ bufferHud: false, autoQuality: false, loopButton: false });
+  assert.equal(s.loopBtn(), undefined);
+  assert.equal(s.playlistLoops.at(-1), false);
 });

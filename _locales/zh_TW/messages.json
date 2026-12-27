@@ -45,9 +45,10 @@
   "minQuality": { "message": "最低畫質" },
   "minQualityAny": { "message": "不限" },
   "minQualityTip": { "message": "降級不會低於這一檔。偏好畫質到這一檔之間都沒有可用畫質時，保留 YouTube 自己的選擇。" },
-  "loopButton": { "message": "單集循環" },
-  "loopButtonDesc": { "message": "在播放器控制列加入單集循環按鈕" },
-  "loopButtonTip": { "message": "在播放器控制列加入一鍵單集循環按鈕，循環播放目前影片，切換影片後自動重設。" },
-  "hudLoopOff": { "message": "單集循環" },
-  "hudLoopOn": { "message": "單集循環：開" }
+  "loopButton": { "message": "循環播放" },
+  "loopButtonDesc": { "message": "在播放器加入單集與清單循環按鈕" },
+  "loopButtonTip": { "message": "在播放器控制列加入循環按鈕。一般影片切換關/單集循環；播放清單內依序切換：關 → 單集循環 → 清單循環。" },
+  "hudLoopOff": { "message": "循環：關" },
+  "hudLoopOn": { "message": "單集循環：開" },
+  "hudLoopPlaylist": { "message": "清單循環：開" }
 }

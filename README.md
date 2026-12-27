@@ -43,9 +43,11 @@ Chrome's interface language (with English as the extension fallback).
 - **Theater Mode** — Always start videos in the wide theater layout.
 - **Autoplay control** — Mirror YouTube's "autoplay next" toggle to your preference,
   applied on every page.
-- **Single-Video Loop** — Adds a one-click repeat-1 toggle button to the player
-  control bar to loop the current video (skips ads and live streams, and resets
-  automatically when switching to another video). Can be hidden from the popup.
+- **Loop Button** *(off by default)* — Optional toggle button in the player
+  control bar. On single videos it toggles off/single-video loop; inside a
+  playlist it cycles off → single-video loop → playlist loop (skips ads and live
+  streams; single-video loop resets on video change, while playlist loop stays
+  active within the same playlist).
 - **Hide Continue Watching** — Remove the continue-watching mini-player popup
   that appears in the bottom-right corner when navigating away from a video.
 - **Buffer + Speed HUD** — Optional live buffer health and download speed in the

@@ -45,9 +45,10 @@
   "minQualityTip": { "message": "Tidak pernah turun di bawah tingkat ini. Jika tidak ada kualitas antara tingkat ini dan kualitas pilihan, pilihan YouTube tetap dipakai." },
   "hudLiveDelay": { "message": "Jeda siaran" },
   "hudLiveDelayHint": { "message": "Latensi live YouTube (saat diputar ulang atau tidak tersedia, menampilkan jarak dari ujung siaran langsung)." },
-  "loopButton": { "message": "Ulangi video" },
-  "loopButtonDesc": { "message": "Tambahkan tombol ulangi di pemutar" },
-  "loopButtonTip": { "message": "Menambahkan tombol satu klik di bilah pemutar untuk mengulang video saat ini. Direset saat berpindah ke video lain." },
-  "hudLoopOff": { "message": "Ulangi video" },
-  "hudLoopOn": { "message": "Ulangi: Aktif" }
+  "loopButton": { "message": "Tombol ulangi" },
+  "loopButtonDesc": { "message": "Ulangi video & playlist di pemutar" },
+  "loopButtonTip": { "message": "Menambahkan tombol ulangi di pemutar. Video biasa beralih mati/ulangi; playlist beralih mati → ulangi video → ulangi playlist." },
+  "hudLoopOff": { "message": "Ulangi: Mati" },
+  "hudLoopOn": { "message": "Ulangi video" },
+  "hudLoopPlaylist": { "message": "Ulangi playlist" }
 }

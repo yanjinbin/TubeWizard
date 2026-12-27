@@ -45,9 +45,10 @@
   "minQualityTip": { "message": "Kò ní lọ sísàlẹ̀ ìpele yìí láé. Bí kò bá sí dídára kankan láàárín ìpele yìí àti èyí tí o fẹ́, yíyàn YouTube yóò dúró." },
   "hudLiveDelay": { "message": "Ìfàsẹ́yìn ìtànṣán" },
   "hudLiveDelayHint": { "message": "Àkókò ìfàsẹ́yìn ìtànṣán tààrà YouTube (tó o bá dá a padà tàbí tí kò sí, yóò fi àlàfo sí etí ìtànṣán hàn)." },
-  "loopButton": { "message": "Àtúnyí fídíò kan" },
-  "loopButtonDesc": { "message": "Fi bọ́tìnì àtúnyí kun olùṣeré" },
-  "loopButtonTip": { "message": "Ṣe àfikún bọ́tìnì títẹ̀ lẹ́ẹ̀kan sí pẹpẹ olùṣeré láti tún fídíò lọ́wọ́lọ́wọ́ ṣe. Ó máa ń tún bẹ̀rẹ̀ nígbà tí o bá yí sí fídíò mìíràn." },
-  "hudLoopOff": { "message": "Tún fídíò ṣe" },
-  "hudLoopOn": { "message": "Àtúnyí: Tàn" }
+  "loopButton": { "message": "Bọ́tìnì àtúnyí" },
+  "loopButtonDesc": { "message": "Àtúnyí fídíò kan àti àtòjọ nínú olùṣeré" },
+  "loopButtonTip": { "message": "Fi bọ́tìnì àtúnyí kun olùṣeré. Fídíò kan yí láàárín pípa/àtúnyí; àtòjọ yí pípa → fídíò kan → àtòjọ." },
+  "hudLoopOff": { "message": "Àtúnyí: Pa" },
+  "hudLoopOn": { "message": "Àtúnyí fídíò kan" },
+  "hudLoopPlaylist": { "message": "Àtúnyí àtòjọ" }
 }

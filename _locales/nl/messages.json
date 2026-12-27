@@ -45,9 +45,10 @@
   "minQualityTip": { "message": "Gaat nooit onder dit niveau. Is er geen kwaliteit tussen dit niveau en de voorkeurskwaliteit, dan blijft de keuze van YouTube." },
   "hudLiveDelay": { "message": "Live-vertraging" },
   "hudLiveDelayHint": { "message": "YouTube live-latentie (bij terugspoelen of als niet beschikbaar, toont tijd achter de live-rand)." },
-  "loopButton": { "message": "Video herhalen" },
-  "loopButtonDesc": { "message": "Herhaalknop toevoegen aan de speler" },
-  "loopButtonTip": { "message": "Voegt een knop toe aan de spelerbalk om de huidige video met één klik te herhalen. Wordt gereset bij een andere video." },
-  "hudLoopOff": { "message": "Video herhalen" },
-  "hudLoopOn": { "message": "Herhalen: aan" }
+  "loopButton": { "message": "Herhaalknop" },
+  "loopButtonDesc": { "message": "Video- en afspeellijstherhaling in speler" },
+  "loopButtonTip": { "message": "Voegt een herhaalknop toe aan de speler. Losse video’s schakelen uit/aan; afspeellijsten schakelen uit → video → afspeellijst." },
+  "hudLoopOff": { "message": "Herhalen: uit" },
+  "hudLoopOn": { "message": "Video herhalen" },
+  "hudLoopPlaylist": { "message": "Afspeellijst herhalen" }
 }

@@ -15,7 +15,7 @@ let settings = {
   theaterMode: true,
   bufferHud: true,
   autoplay: false,
-  loopButton: true,
+  loopButton: false,
   hideContinueWatching: true,
 };
 
@@ -63,6 +63,7 @@ async function hudLabels() {
     link: m("hudLink"),
     loopOff: m("hudLoopOff"),
     loopOn: m("hudLoopOn"),
+    loopPlaylist: m("hudLoopPlaylist"),
   };
 }
 

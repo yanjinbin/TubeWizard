@@ -45,9 +45,10 @@
   "minQualityTip": { "message": "לעולם לא יורד מתחת לרמה הזו. אם אין איכות זמינה בין הרמה הזו לאיכות המועדפת, נשארת הבחירה של YouTube." },
   "hudLiveDelay": { "message": "השהיית שידור" },
   "hudLiveDelayHint": { "message": "השהיית השידור החי של YouTube (בהרצה אחורה או כשלא זמין, מוצג הפער מקצה השידור החי)." },
-  "loopButton": { "message": "חזרה על סרטון" },
-  "loopButtonDesc": { "message": "הוספת כפתור חזרה לסרגל הנגן" },
-  "loopButtonTip": { "message": "מוסיף כפתור בלחיצה אחת לסרגל הנגן להפעלת הסרטון הנוכחי בלופ. מתאפס במעבר לסרטון אחר." },
-  "hudLoopOff": { "message": "הפעל בלופ" },
-  "hudLoopOn": { "message": "לופ: פעיל" }
+  "loopButton": { "message": "כפתור לופ" },
+  "loopButtonDesc": { "message": "לופ לסרטון יחיד ולפלייליסט בנגן" },
+  "loopButtonTip": { "message": "מוסיף כפתור לופ לסרגל הנגן. בסרטון בודד: כבוי/לופ; בפלייליסט: כבוי ← סרטון יחיד ← פלייליסט." },
+  "hudLoopOff": { "message": "לופ: כבוי" },
+  "hudLoopOn": { "message": "לופ סרטון יחיד" },
+  "hudLoopPlaylist": { "message": "לופ פלייליסט" }
 }

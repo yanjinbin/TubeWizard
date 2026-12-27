@@ -45,9 +45,10 @@
   "minQualityTip": { "message": "Ọ naghị agbada n'okpuru ọkwa a. Ọ bụrụ na enweghị ogo dị n'etiti ọkwa a na nke ị chọrọ, nhọrọ YouTube ka na-anọ." },
   "hudLiveDelay": { "message": "Nkwụsị ndụ" },
   "hudLiveDelayHint": { "message": "Oge nkwụsị mgbasa ozi ndụ YouTube (mgbe e laghachiri azụ ma ọ bụ na ọ dịghị, ọ na-egosi oge fọdụrụ ruo n’ọnụ ndụ)." },
-  "loopButton": { "message": "Megharịa otu vidiyo" },
-  "loopButtonDesc": { "message": "Tinye bọtịnụ imegharị na ihe ọkpụkpọ" },
-  "loopButtonTip": { "message": "Na-etinye bọtịnụ otu pịa n’ogwe ihe ọkpụkpọ iji megharịa vidiyo dị ugbu a. Ọ na-alaghachi n’ọnọdụ mbụ mgbe ị gbanwere vidiyo." },
-  "hudLoopOff": { "message": "Megharịa vidiyo" },
-  "hudLoopOn": { "message": "Mmegharị: Gbanwuru" }
+  "loopButton": { "message": "Bọtịnụ mmegharị" },
+  "loopButtonDesc": { "message": "Megharịa otu vidiyo na ndepụta n’ihe ọkpụkpọ" },
+  "loopButtonTip": { "message": "Na-etinye bọtịnụ mmegharị n’ihe ọkpụkpọ. Otu vidiyo na-agbanwe gbanyụọ/megharịa; ndepụta na-agbanwe gbanyụọ → otu vidiyo → ndepụta." },
+  "hudLoopOff": { "message": "Mmegharị: Gbanyụrụ" },
+  "hudLoopOn": { "message": "Megharịa otu vidiyo" },
+  "hudLoopPlaylist": { "message": "Megharịa ndepụta" }
 }

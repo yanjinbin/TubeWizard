@@ -45,9 +45,10 @@
   "minQualityTip": { "message": "ਇਸ ਪੱਧਰ ਤੋਂ ਹੇਠਾਂ ਕਦੇ ਨਹੀਂ ਜਾਂਦਾ। ਜੇ ਇਸ ਪੱਧਰ ਅਤੇ ਪਸੰਦੀਦਾ ਕੁਆਲਿਟੀ ਵਿਚਕਾਰ ਕੋਈ ਕੁਆਲਿਟੀ ਨਹੀਂ ਹੈ, ਤਾਂ YouTube ਦੀ ਚੋਣ ਰਹਿੰਦੀ ਹੈ।" },
   "hudLiveDelay": { "message": "ਲਾਈਵ ਦੇਰੀ" },
   "hudLiveDelayHint": { "message": "YouTube ਲਾਈਵ ਲੇਟੈਂਸੀ (ਪਿੱਛੇ ਕਰਨ ਜਾਂ ਉਪਲਬਧ ਨਾ ਹੋਣ ’ਤੇ ਲਾਈਵ ਕਿਨਾਰੇ ਤੋਂ ਫ਼ਰਕ ਦਿਖਾਉਂਦਾ ਹੈ)।" },
-  "loopButton": { "message": "ਸਿੰਗਲ ਵੀਡੀਓ ਲੂਪ" },
-  "loopButtonDesc": { "message": "ਪਲੇਅਰ ਵਿੱਚ ਲੂਪ ਬਟਨ ਸ਼ਾਮਲ ਕਰੋ" },
-  "loopButtonTip": { "message": "ਮੌਜੂਦਾ ਵੀਡੀਓ ਦੁਹਰਾਉਣ ਲਈ ਪਲੇਅਰ ਬਾਰ ਵਿੱਚ ਇੱਕ-ਕਲਿੱਕ ਲੂਪ ਬਟਨ ਜੋੜਦਾ ਹੈ। ਦੂਜੇ ਵੀਡੀਓ ’ਤੇ ਜਾਣ ’ਤੇ ਰੀਸੈੱਟ ਹੋ ਜਾਂਦਾ ਹੈ।" },
-  "hudLoopOff": { "message": "ਵੀਡੀਓ ਲੂਪ ਕਰੋ" },
-  "hudLoopOn": { "message": "ਲੂਪ: ਚਾਲੂ" }
+  "loopButton": { "message": "ਲੂਪ ਬਟਨ" },
+  "loopButtonDesc": { "message": "ਪਲੇਅਰ ਵਿੱਚ ਸਿੰਗਲ ਵੀਡੀਓ ਅਤੇ ਪਲੇਲਿਸਟ ਲੂਪ" },
+  "loopButtonTip": { "message": "ਪਲੇਅਰ ਬਾਰ ਵਿੱਚ ਲੂਪ ਬਟਨ ਜੋੜਦਾ ਹੈ। ਆਮ ਵੀਡੀਓ ’ਤੇ ਬੰਦ/ਲੂਪ; ਪਲੇਲਿਸਟ ਵਿੱਚ ਬੰਦ → ਸਿੰਗਲ ਵੀਡੀਓ → ਪਲੇਲਿਸਟ ਲੂਪ ਕ੍ਰਮ ਵਿੱਚ ਬਦਲਦਾ ਹੈ।" },
+  "hudLoopOff": { "message": "ਲੂਪ: ਬੰਦ" },
+  "hudLoopOn": { "message": "ਸਿੰਗਲ ਵੀਡੀਓ ਲੂਪ" },
+  "hudLoopPlaylist": { "message": "ਪਲੇਲਿਸਟ ਲੂਪ" }
 }

@@ -45,9 +45,10 @@
   "minQualityTip": { "message": "Không bao giờ xuống dưới mức này. Nếu không có chất lượng nào từ mức này đến mức ưa thích, giữ lựa chọn của YouTube." },
   "hudLiveDelay": { "message": "Độ trễ trực tiếp" },
   "hudLiveDelayHint": { "message": "Độ trễ trực tiếp của YouTube (khi tua lại hoặc không có dữ liệu, hiển thị khoảng cách so với mép trực tiếp)." },
-  "loopButton": { "message": "Lặp lại video" },
-  "loopButtonDesc": { "message": "Thêm nút lặp lại vào trình phát" },
-  "loopButtonTip": { "message": "Thêm nút một chạm trên thanh điều khiển để lặp lại video hiện tại. Tự đặt lại khi chuyển sang video khác." },
-  "hudLoopOff": { "message": "Lặp lại video" },
-  "hudLoopOn": { "message": "Lặp lại: Bật" }
+  "loopButton": { "message": "Nút lặp lại" },
+  "loopButtonDesc": { "message": "Lặp lại video đơn và danh sách phát" },
+  "loopButtonTip": { "message": "Thêm nút lặp lại trên thanh điều khiển. Video lẻ bật/tắt lặp; danh sách phát xoay vòng tắt → lặp video → lặp danh sách." },
+  "hudLoopOff": { "message": "Lặp lại: Tắt" },
+  "hudLoopOn": { "message": "Lặp lại video" },
+  "hudLoopPlaylist": { "message": "Lặp danh sách phát" }
 }

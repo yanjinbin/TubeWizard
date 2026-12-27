@@ -45,9 +45,10 @@
   "minQualityTip": { "message": "Nigdy nie schodzi poniżej tego poziomu. Jeśli między nim a preferowaną jakością nic nie jest dostępne, zostaje wybór YouTube." },
   "hudLiveDelay": { "message": "Opóźnienie na żywo" },
   "hudLiveDelayHint": { "message": "Opóźnienie transmisji YouTube (po przewinięciu lub gdy niedostępne, pokazuje odstęp od krawędzi na żywo)." },
-  "loopButton": { "message": "Zapętlanie filmu" },
-  "loopButtonDesc": { "message": "Dodaj przycisk zapętlania do odtwarzacza" },
-  "loopButtonTip": { "message": "Dodaje przycisk na pasku odtwarzacza do powtarzania bieżącego filmu jednym kliknięciem. Resetuje się po zmianie filmu." },
-  "hudLoopOff": { "message": "Zapętl film" },
-  "hudLoopOn": { "message": "Pętla: wł." }
+  "loopButton": { "message": "Przycisk pętli" },
+  "loopButtonDesc": { "message": "Zapętlanie filmu i playlisty w odtwarzaczu" },
+  "loopButtonTip": { "message": "Dodaje przycisk pętli do odtwarzacza. Pojedynczy film: wył./wł.; playlista: wył. → film → playlista." },
+  "hudLoopOff": { "message": "Pętla: wył." },
+  "hudLoopOn": { "message": "Pętla filmu" },
+  "hudLoopPlaylist": { "message": "Pętla playlisty" }
 }
